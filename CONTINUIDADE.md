@@ -48,33 +48,24 @@ Comandos: `npm run fresh` (compila e reinicia), `npm test`, `python -P tests-bro
 
 ## Itens abertos conhecidos (menores, não corrigidos)
 
-Lógica e conteúdo
-- `src/lib/whatsapp.js`: `whatsappUrl(n, undefined)` gera `?text=undefined`.
-- `src/content.js:112`: "A maioria das pessoas procura pelo celular" era afirmação sem fonte (hoje "Muita gente procura pelo celular"; conferir).
-- `src/content.js:132`: repete "hospedagem". FAQ usa "eu ajudo" (voz do spec) e o resto "a gente".
-- `src/lib/door.js`: `doorState(+Infinity)` fecha a porta em vez de prender em 1.
-- `pages/index.jsx:89`: conferir se a description (padarias, clínicas, oficinas, lojas; tráfego pago) bate com o texto da página.
+Publicação e medição
+- Ao ligar a tag do Google, liberar `googleadservices.com`, `www.google.com` e `doubleclick.net` na CSP (`src/lib/csp.js`) e acrescentar testes: ID da tag sem rótulo de conversão não chama `gtag`; `fbq` que lança erro não impede o `gtag`.
+- `SITE_URL` (`src/config/site.js`) é um palpite: confirmar com o nome real do projeto na Vercel antes de publicar.
+- O card Essencial ainda mostra o espaço reservado "Em breve" (spec, seção 11): bloqueia a publicação.
+- A CSP de produção (`vercel.json`, gerada por `src/lib/csp.js`; hoje `script-src 'self'`, sem `unsafe-inline` com a medição desligada) difere da CSP do servidor local (`scripts/serve.mjs`, que usa hashes e `wasm-unsafe-eval`). `tests-browser/test_csp.py` carrega a página com a política real de produção e confere que não há violações; ao ligar a medição, rodar de novo.
+- Clique do meio (`auxclick`) nos links de WhatsApp não é medido (decisão de produto).
 
 Porta e movimento
-- `src/sections/Door.jsx:413`: `ScrollTrigger.config` global sem desfazer. `:451,462`: snapshot nulo com progresso 0/1 muda o fim da trava ao girar a tela. `:495-528`: nível leve sem tratador de `focusin`.
-- Arco com piso de 120 px pode passar da borda em celular deitado (altura menor que 550 px).
-- `src/lib/motion.js:275-304`: `splitLines` reescreve `textContent` de nós do React. `:183-188`: cascata por índice fixo; listener de scroll sobra após esvaziar os pendentes.
-- `src/styles/motion.css:750-760`: máscara `.rv-w` com `overflow: hidden` sem folga lateral (glifos f, j, ? podem perder 1 px).
-- `src/styles/base.css:660-667`: hover dos botões sem regra de movimento reduzido.
-- `src/components/Titulo.jsx:130`: `String(children)` frágil.
+- O arco da porta anima `border-radius` (exceção registrada a "só transform e opacity").
+- Nível `leve` recarregado no meio da página: entradas de 400 ms em vez de instantâneas.
+- O cabeçalho não fica sólido depois da porta; o botão flutuante do WhatsApp cobre a necessidade.
 
-Demos, preços e estilos
-- `src/sections/Demos.jsx`: as 2 primeiras imagens são `eager` (deviam ser lazy); `data-pendente` sem uso.
-- Telefone, "Quero este" e "ver demonstração" fixos no JSX em vez de `content.js`; `WhatsFloat` fora de landmark (`src/Alcavo.jsx:89`); sublinhado âmbar decorativo em `.plano-demo` sobre Linho.
-- `src/styles/conteudo.css:598`: seletor órfão `.whats-float[data-visivel]:hover`; transições do `.whats-float` e do FAQ estão em `conteudo.css`.
-- `scripts/capture-demos.py`: URLs duplicadas com `content.js`; sem `finally` no browser.
+Conteúdo e imagens
+- O botão flutuante cobre o canto direito das capturas das demonstrações em 390 px (só a imagem).
+- "Tráfego pago" não é explicado no subtítulo do topo nem na description; o spec pede "anunciar para quem procura". O texto do topo veio do Guia de Marca: o Nicolas decide.
 
 Testes
-- `tests-browser/test_smoke.py:13`: status 200 vem de requisição separada; goto sem timeout explícito.
-- `tests-browser/test_demos.py`: "4 imagens carregadas" é asserção vazia; falta largura 360 no teste de overflow.
-- `tests-browser/test_tracking.py`: `PLACEMENTS` duplicado e rotas registradas na page (usar context; popup `target=_blank` não observado); caminho "ligado" do `_document` sem teste; clique do meio (`auxclick`) não rastreado (decisão de produto).
-- Faltam testes de: `placement` fora de `PLACEMENTS`; `constructor`/`__proto__` em `contactHref`; ±Infinity e strings em `doorState`; `cores:5` em `pickTier`; `useTier` com window simulado; nível leve do flutuante; tag sem label não dispara `gtag`; fbq que lança com gtag gravador; sem JS fora do FAQ; "texto intacto" mais forte.
-- `tests/seo.test.mjs`: favicon só checa cores; sitemap sem asserção de namespace; 404 sem checar lang/ausência de og. `pages/404.jsx` usa `<a>` simples.
-- `scripts/gen-vercel.mjs`: compara `import.meta.url` com `argv[1]` (frágil com symlink). Adicionar `.gitattributes` com `vercel.json text eol=lf` (CRLF do autocrlf quebra a comparação byte a byte).
-- `JSON.stringify` do `_document` não escapa `</script>` (IDs são constante de build; não explorável).
-- Ambiente: Node local é v26 e `engines` pede 22.x (só avisa).
+- `tests/seo.test.mjs`: a checagem do favicon é fraca (só cores) e a 404 não confere `lang`.
+- `tests-browser/test_tracking.py`: rota e requisições registradas na página, não no contexto (popup de `target=_blank` não é observado); o caminho "ligado" do `_document` não tem teste.
+- `tests-browser/test_smoke.py`: o status 200 vem de uma requisição separada.
+- `PLACEMENTS` continua duplicado em `test_tracking.py` (Python não importa JS); `tests/placements.test.mjs` confere os placements do código e do `dist/` contra a lista oficial.
