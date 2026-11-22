@@ -1,0 +1,624 @@
+/*
+ * Seções depois da porta: Potencial (Linho), Como funciona, Preços e Dúvidas (Creme), Chamada final e
+ * Rodapé (Tinta), e o WhatsApp flutuante. Âmbar só como forma ou fundo de botão sobre claro; como
+ * texto, só sobre Tinta. Só transform e opacity animam.
+ */
+.secao,
+.rodape {
+  --gutter: clamp(16px, 5.5vw, 80px);
+}
+.secao {
+  padding: 120px var(--gutter);
+}
+.secao-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.secao-linho {
+  background: var(--linho);
+}
+.secao-creme {
+  background: var(--creme);
+}
+.secao-tinta {
+  background: var(--tinta);
+  color: var(--creme);
+}
+/* Seções Creme seguidas: um fio fino no lugar de um vão duplo. */
+.secao-creme + .secao-creme {
+  padding-top: 0;
+}
+.secao-creme + .secao-creme > .secao-inner {
+  padding-top: 112px;
+  border-top: 1px solid var(--borda-card);
+}
+.secao h2 {
+  text-wrap: balance;
+}
+.secao h3 {
+  margin: 0;
+  font-family: var(--font-titulo);
+  font-weight: 600;
+  font-size: 22px;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+:where(.secao) p {
+  margin: 0;
+}
+.secao-rotulo {
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 1.4;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--cinza-azulado);
+}
+.secao-cabeca {
+  max-width: 40em;
+  margin-bottom: 56px;
+}
+.secao-texto {
+  max-width: 32em;
+  margin-top: 16px;
+  font-size: 17px;
+  color: var(--cinza-azulado);
+}
+
+/* ---------- O que um site bem feito muda (Linho) ---------- */
+.potencial-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  gap: 64px;
+  align-items: start;
+}
+.potencial h2 {
+  max-width: 9em;
+  position: sticky;
+  top: 48px;
+}
+.potencial-lista {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 48px 40px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.potencial-item {
+  padding-top: 28px;
+  border-top: 1px solid var(--borda-card);
+}
+.potencial-item h3 {
+  margin-bottom: 8px;
+}
+.potencial-item p {
+  max-width: 30em;
+  color: var(--cinza-azulado);
+}
+/* O arco da marca em miniatura: forma Âmbar com o vão em Linho. */
+.marca-arco {
+  position: relative;
+  display: block;
+  width: 22px;
+  height: 25px;
+  margin-bottom: 20px;
+  border-radius: 11px 11px 0 0;
+  background: var(--ambar);
+}
+.marca-arco::after {
+  content: '';
+  position: absolute;
+  left: 7px;
+  right: 7px;
+  bottom: 0;
+  height: 13px;
+  border-radius: 4px 4px 0 0;
+  background: var(--linho);
+}
+
+/* ---------- Como funciona (Creme) ---------- */
+.como h2 {
+  margin-bottom: 56px;
+}
+.passos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 40px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.passo {
+  position: relative;
+  padding-top: 28px;
+  border-top: 2px solid var(--tinta);
+}
+/* Começo do fio em Âmbar: forma, não texto. */
+.passo::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: 0;
+  width: 48px;
+  height: 2px;
+  background: var(--ambar);
+}
+.passo-numero {
+  display: block;
+  margin-bottom: 20px;
+  font-family: var(--font-titulo);
+  font-weight: 600;
+  font-size: 64px;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: lining-nums;
+  color: var(--tinta);
+}
+.passo h3 {
+  margin-bottom: 8px;
+}
+.passo p {
+  max-width: 30em;
+  color: var(--cinza-azulado);
+}
+
+/* ---------- Preços (Creme) ---------- */
+.planos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  align-items: stretch;
+}
+/* Card: Linho, raio 12 px, borda #D8CCB2. */
+.plano {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 36px 28px 28px;
+  border: 1px solid var(--borda-card);
+  border-radius: 12px;
+  background: var(--linho);
+}
+/* Destaque: borda Âmbar de 2 px (o padding desconta o 1 px a mais) e o selo. */
+.plano[data-destaque] {
+  padding: 35px 27px 27px;
+  border: 2px solid var(--ambar);
+  box-shadow: 0 28px 56px -32px rgba(16, 38, 46, 0.45);
+}
+.plano-selo {
+  position: absolute;
+  top: 0;
+  left: 26px;
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--ambar);
+  color: var(--tinta);
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 1.2;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transform: translateY(-50%);
+}
+.plano h3 {
+  font-size: 24px;
+}
+.plano-preco {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 18px 0 24px;
+}
+.plano-de {
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 1.4;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--cinza-azulado);
+}
+.plano-valor {
+  font-family: var(--font-titulo);
+  font-weight: 600;
+  font-size: 44px;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  color: var(--tinta);
+}
+.plano-itens {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 28px;
+  padding: 0;
+  list-style: none;
+}
+.plano-itens li {
+  position: relative;
+  padding-left: 28px;
+}
+/* Visto desenhado em Tinta. */
+.plano-itens li::before {
+  content: '';
+  position: absolute;
+  top: 0.42em;
+  left: 3px;
+  width: 12px;
+  height: 7px;
+  border-bottom: 2px solid var(--tinta);
+  border-left: 2px solid var(--tinta);
+  transform: rotate(-45deg);
+}
+/* Exemplos e botão vão para o pé do cartão: ficam alinhados entre os três. */
+.plano-exemplos {
+  margin-top: auto;
+  margin-bottom: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--borda-card);
+}
+.plano-exemplos ul {
+  display: grid;
+  gap: 12px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.plano-exemplo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+}
+.plano-exemplo-nome {
+  font-weight: 700;
+}
+.plano-exemplo-nome::after {
+  content: ' · ';
+  white-space: pre;
+  font-weight: 400;
+  color: var(--cinza-azulado);
+}
+.plano-exemplo-seg {
+  color: var(--cinza-azulado);
+}
+.plano-demo {
+  flex-basis: 100%;
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 6px;
+  width: max-content;
+  min-height: 40px;
+  font-weight: 700;
+  color: var(--tinta);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+  text-decoration-color: var(--ambar);
+  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.plano-demo:hover {
+  transform: translateX(3px);
+}
+.plano-demo:focus-visible,
+.plano .btn:focus-visible {
+  outline: 2px solid var(--tinta);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+.plano-cta {
+  width: 100%;
+}
+.btn-tinta {
+  border-color: var(--tinta);
+  color: var(--tinta);
+}
+.btn-tinta:hover {
+  background: var(--tinta);
+  color: var(--creme);
+}
+
+/* ---------- Dúvidas (Creme) ---------- */
+.duvidas-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  gap: 64px;
+  align-items: start;
+}
+.duvidas h2 {
+  max-width: 9em;
+}
+.faq {
+  border-top: 1px solid var(--borda-card);
+}
+.faq-item {
+  border-bottom: 1px solid var(--borda-card);
+}
+.faq-item summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: 64px;
+  padding: 18px 4px;
+  font-weight: 700;
+  font-size: 17px;
+  line-height: 1.4;
+  list-style: none;
+  cursor: pointer;
+}
+.faq-item summary::-webkit-details-marker {
+  display: none;
+}
+.faq-item summary:focus-visible {
+  outline: 2px solid var(--tinta);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+/* Sinal de mais em Tinta; aberto, a haste vertical gira e vira menos. */
+.faq-sinal {
+  position: relative;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border: 2px solid var(--tinta);
+  border-radius: 50%;
+}
+.faq-sinal::before,
+.faq-sinal::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 10px;
+  height: 2px;
+  margin: -1px 0 0 -5px;
+  background: var(--tinta);
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.faq-sinal::after {
+  transform: rotate(90deg);
+}
+.faq-item[open] .faq-sinal::after {
+  transform: rotate(0deg);
+}
+.faq-item summary:hover .faq-sinal {
+  background: var(--tinta);
+}
+.faq-item summary:hover .faq-sinal::before,
+.faq-item summary:hover .faq-sinal::after {
+  background: var(--creme);
+}
+.faq-item p {
+  max-width: 34em;
+  padding: 0 48px 24px 4px;
+  color: var(--cinza-azulado);
+}
+
+/* ---------- Chamada final (Tinta) ---------- */
+.final {
+  padding-top: 128px;
+  text-align: center;
+}
+.final-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.final-rotulo {
+  margin: 28px 0 16px;
+  color: var(--ambar);
+}
+.final h2 {
+  max-width: 15em;
+  color: var(--creme);
+}
+.final-texto {
+  max-width: 32em;
+  margin: 20px 0 36px;
+  font-size: 17px;
+  color: var(--cinza-claro);
+  text-wrap: balance;
+}
+.final .btn:focus-visible {
+  outline-color: var(--creme);
+}
+
+/* ---------- Rodapé (Tinta) ---------- */
+.rodape {
+  padding: 0 var(--gutter);
+  background: var(--tinta);
+  color: var(--cinza-claro);
+}
+.rodape-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 32px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 28px 0 36px;
+  border-top: 1px solid rgba(185, 199, 198, 0.18);
+}
+.rodape-logo,
+.rodape-whats {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  border-radius: 6px;
+  color: var(--creme);
+}
+.rodape-logo {
+  text-decoration: none;
+}
+.rodape-whats {
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+  text-decoration-color: var(--ambar);
+}
+.rodape-logo:focus-visible,
+.rodape-whats:focus-visible {
+  outline: 2px solid var(--creme);
+  outline-offset: 4px;
+}
+.rodape-ano {
+  margin: 0;
+}
+
+/* ---------- WhatsApp flutuante ---------- */
+.whats-float {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 40;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 0 22px 0 18px;
+  border-radius: 999px;
+  background: var(--ambar);
+  color: var(--tinta);
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 1;
+  text-decoration: none;
+  box-shadow: 0 14px 30px -12px rgba(16, 38, 46, 0.6);
+  opacity: 0;
+  visibility: hidden;
+  transform: translate3d(0, 16px, 0) scale(0.96);
+  transition:
+    opacity 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 240ms;
+}
+.whats-float[data-visivel] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s;
+}
+.whats-float[data-visivel]:hover {
+  transform: translateY(-2px);
+}
+/* Anel duplo: aparece sobre Creme e sobre Tinta. */
+.whats-float:focus-visible {
+  outline: 2px solid var(--creme);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px var(--tinta);
+}
+.whats-float svg {
+  flex: none;
+}
+
+/* ---------- Telas médias ---------- */
+@media (max-width: 999px) {
+  .potencial-grid,
+  .duvidas-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+  }
+  .potencial h2,
+  .duvidas h2 {
+    position: static;
+    max-width: 16em;
+  }
+  .planos {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 560px;
+    gap: 32px;
+  }
+}
+
+/* ---------- Celular ---------- */
+@media (max-width: 699px) {
+  .secao {
+    padding: 80px var(--gutter);
+  }
+  .secao-creme + .secao-creme > .secao-inner {
+    padding-top: 72px;
+  }
+  .secao-cabeca {
+    margin-bottom: 40px;
+  }
+  .potencial-lista {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+  .potencial-item {
+    padding-top: 24px;
+  }
+  .marca-arco {
+    margin-bottom: 16px;
+  }
+  .como h2 {
+    margin-bottom: 36px;
+  }
+  .passos {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+  }
+  .passo {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr);
+    column-gap: 12px;
+    padding-top: 24px;
+  }
+  .passo-numero {
+    grid-row: span 2;
+    margin: 0;
+    font-size: 48px;
+  }
+  .plano {
+    padding: 32px 22px 22px;
+  }
+  .plano[data-destaque] {
+    padding: 31px 21px 21px;
+  }
+  .plano-selo {
+    left: 20px;
+  }
+  .faq-item summary {
+    font-size: 16px;
+  }
+  .faq-item p {
+    padding-right: 4px;
+  }
+  .final {
+    padding-top: 96px;
+  }
+  .rodape-inner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .whats-float {
+    width: 56px;
+    padding: 0;
+    justify-content: center;
+  }
+  .whats-float-texto {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .whats-float,
+  .whats-float[data-visivel],
+  .whats-float[data-visivel]:hover {
+    transform: none;
+    transition: none;
+  }
+  .faq-sinal::before,
+  .faq-sinal::after,
+  .plano-demo {
+    transition: none;
+  }
+}

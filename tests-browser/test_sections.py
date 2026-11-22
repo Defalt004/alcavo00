@@ -1,0 +1,431 @@
+"""Seções de conteúdo, preços, dúvidas, rodapé e WhatsApp flutuante.
+Requer `npm run fresh`. Rodar: python -P tests-browser/test_sections.py"""
+import os
+import sys
+from urllib.parse import unquote
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # -P não inclui a pasta do script
+from playwright.sync_api import sync_playwright
+from helpers import ARGS, check, finish, page_at
+
+TINTA = "rgb(16, 38, 46)"
+CREME = "rgb(247, 241, 229)"
+LINHO = "rgb(236, 227, 208)"
+AMBAR = "rgb(227, 160, 47)"
+ORDEM = ["topo", "potencial", "como-funciona", "precos", "duvidas", "contato"]
+
+
+def abrir(browser, largura, tier="estatico", **opcoes):
+    context, page, errors = page_at(browser, largura, f"?tier={tier}", **opcoes)
+    page.wait_for_function("(t) => document.querySelector('#topo').dataset.tier === t", arg=tier)
+    page.wait_for_function("() => document.fonts.ready.then(() => true)")
+    return context, page, errors
+
+
+def abrir_porta(page):
+    """completo/leve: leva a porta ao fim pelo gancho de teste e espera assentar."""
+    page.wait_for_function("() => !!window.__door")
+    page.evaluate("() => window.__door.goto(1)")
+    page.wait_for_function("() => window.__door.progress > 0.999")
+
+
+def rolar_ate(page, seletor, bloco="center"):
+    """Leva o elemento para a tela (o Lenis acompanha a rolagem nativa) e espera ele estar visível."""
+    page.evaluate(
+        "([s, b]) => document.querySelector(s).scrollIntoView({ block: b, behavior: 'instant' })", [seletor, bloco]
+    )
+    page.wait_for_function(
+        "(s) => { const r = document.querySelector(s).getBoundingClientRect();"
+        " return r.top < innerHeight && r.bottom > 0; }",
+        arg=seletor,
+    )
+    page.wait_for_function("() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true))))")
+
+
+# Fundo efetivo: sobe pelos ancestrais até achar um fundo opaco. A seção de demonstrações é
+# transparente sobre o palco Creme da porta; subindo, ela chega ao body Creme, que é o que se vê.
+FUNDO_EFETIVO_JS = """
+(el) => {
+  for (let n = el; n; n = n.parentElement) {
+    const bg = getComputedStyle(n).backgroundColor;
+    const m = bg.match(/rgba?\\(([^)]+)\\)/);
+    if (!m) continue;
+    const partes = m[1].split(',').map((v) => parseFloat(v));
+    if (partes.length === 4 && partes[3] < 0.5) continue;
+    return `rgb(${partes[0]}, ${partes[1]}, ${partes[2]})`;
+  }
+  return getComputedStyle(document.documentElement).backgroundColor;
+}
+"""
+
+# Todo elemento visível com texto próprio (nó de texto direto) e cor Âmbar -> [descrição, fundo].
+AMBAR_TEXTO_JS = (
+    """
+() => {
+  const fundo = """
+    + FUNDO_EFETIVO_JS
+    + """;
+  const out = [];
+  for (const el of document.querySelectorAll('body *')) {
+    const temTexto = [...el.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim());
+    if (!temTexto) continue;
+    const cs = getComputedStyle(el);
+    if (cs.color !== 'rgb(227, 160, 47)') continue;
+    if (cs.visibility === 'hidden' || cs.display === 'none') continue;
+    const r = el.getBoundingClientRect();
+    if (r.width === 0 || r.height === 0) continue;
+    out.push([el.tagName + '.' + el.className + ' "' + el.textContent.trim().slice(0, 30) + '"', fundo(el)]);
+  }
+  return out;
+}
+"""
+)
+
+
+def test_ancoras_ordem_e_fundos(browser):
+    context, page, errors = abrir(browser, 1440)
+    ids = page.evaluate(
+        "(ids) => ids.map((id) => document.getElementById(id)).filter(Boolean).map((e) => e.id)", ORDEM
+    )
+    check("as cinco âncoras existem", ids == ORDEM, str(ids))
+    tops = page.evaluate(
+        "(ids) => ids.map((id) => document.getElementById(id)?.getBoundingClientRect().top ?? -1)", ORDEM
+    )
+    check("âncoras na ordem do spec", tops == sorted(tops), str(tops))
+    esperado = {
+        "potencial": LINHO,
+        "como-funciona": CREME,
+        "precos": CREME,
+        "duvidas": CREME,
+        "contato": TINTA,
+    }
+    for id_, cor in esperado.items():
+        bg = page.evaluate(f"(el) => ({FUNDO_EFETIVO_JS})(el)", page.locator(f"#{id_}").element_handle())
+        check(f"#{id_} com fundo {cor}", bg == cor, bg)
+    rodape = page.locator("footer.rodape")
+    check("um rodapé", rodape.count() == 1)
+    if rodape.count():
+        bg = page.evaluate(f"(el) => ({FUNDO_EFETIVO_JS})(el)", rodape.element_handle())
+        check("rodapé em Tinta", bg == TINTA, bg)
+    for id_ in ORDEM[1:]:
+        ok = page.locator(f"#{id_}[aria-labelledby] h2").count() == 1
+        check(f"#{id_}: h2 ligado por aria-labelledby", ok)
+    check("sem pageerror", not errors, str(errors))
+    context.close()
+
+
+def test_precos(browser):
+    context, page, errors = abrir(browser, 1440)
+    cards = page.locator("#precos article.plano")
+    check("3 cartões de plano", cards.count() == 3, str(cards.count()))
+    textos = [" ".join(cards.nth(i).text_content().split()) for i in range(cards.count())]
+    for i, valor in enumerate(["a partir de R$ 1.490", "a partir de R$ 2.990", "a partir de R$ 6.990"]):
+        check(f"cartão {i}: '{valor}'", i < len(textos) and valor in textos[i], textos[i][:80] if i < len(textos) else "")
+    destaque = page.locator("#precos [data-destaque]")
+    check("só um [data-destaque]", destaque.count() == 1, str(destaque.count()))
+    if destaque.count() == 1:
+        texto = destaque.text_content()
+        check("destaque é o Profissional", "Profissional" in texto)
+        check("selo Mais escolhido no destaque", "Mais escolhido" in texto)
+        borda = page.evaluate(
+            "(el) => { const s = getComputedStyle(el); return [s.borderTopWidth, s.borderTopColor]; }",
+            destaque.element_handle(),
+        )
+        check("destaque com borda Âmbar de 2 px", borda == ["2px", AMBAR], str(borda))
+    check("selo só uma vez", page.get_by_text("Mais escolhido").count() == 1)
+    faixas = ["Essencial", "Profissional", "Sob medida"]
+    botoes = page.locator("#precos a.plano-cta")
+    check("3 botões Quero este", botoes.count() == 3, str(botoes.count()))
+    for i in range(botoes.count()):
+        b = botoes.nth(i)
+        href = unquote(b.get_attribute("href") or "")
+        check(f"botão {i}: texto Quero este", "Quero este" in b.text_content())
+        check(f"botão {i}: wa.me", href.startswith("https://wa.me/5531993326939?text="), href)
+        check(f"botão {i}: mensagem com {faixas[i]}", f"plano {faixas[i]}" in href, href)
+        check(f"botão {i}: nova aba segura", b.get_attribute("target") == "_blank" and "noopener" in (b.get_attribute("rel") or ""))
+    # Exemplos: links para os demos; o site01 pendente fica sem link.
+    esperados = [
+        [],
+        ["https://vespera-skin-lab.vercel.app/", "https://site03-confete.vercel.app/"],
+        ["https://lustro-seven.vercel.app/"],
+    ]
+    for i in range(cards.count()):
+        links = cards.nth(i).locator("a.plano-demo")
+        hrefs = [links.nth(j).get_attribute("href") for j in range(links.count())]
+        check(f"cartão {i}: links de demonstração {esperados[i]}", hrefs == esperados[i], str(hrefs))
+        for j in range(links.count()):
+            a = links.nth(j)
+            check(f"cartão {i} link {j}: ver demonstração", "ver demonstração" in a.text_content().lower())
+            check(
+                f"cartão {i} link {j}: nova aba noopener noreferrer",
+                a.get_attribute("target") == "_blank"
+                and "noopener" in (a.get_attribute("rel") or "")
+                and "noreferrer" in (a.get_attribute("rel") or ""),
+            )
+    if cards.count():
+        check("Essencial lista o exemplo pendente", "Negócio local" in textos[0])
+    corpo = page.evaluate("() => document.body.innerText.toLowerCase()")
+    for termo in ["manutenção", "mensalidade", "por mês", "/mês", "reajuste"]:
+        check(f"sem '{termo}' na página", termo not in corpo)
+    context.close()
+
+
+def test_numeros_em_tinta(browser):
+    context, page, errors = abrir(browser, 1440)
+    nums = page.locator("#como-funciona .passo-numero")
+    check("3 números", nums.count() == 3, str(nums.count()))
+    for i in range(nums.count()):
+        cor = page.evaluate("(el) => getComputedStyle(el).color", nums.nth(i).element_handle())
+        check(f"número {i + 1} em Tinta", cor == TINTA, cor)
+        check(f"número {i + 1} é '{i + 1}'", nums.nth(i).text_content().strip() == str(i + 1))
+    context.close()
+
+
+def test_ambar_nunca_texto_no_claro(browser):
+    for largura in (1440, 390):
+        for tier in ("estatico", "completo"):
+            context, page, errors = abrir(browser, largura, tier)
+            if tier == "completo":
+                abrir_porta(page)
+            achados = page.evaluate(AMBAR_TEXTO_JS)
+            ruins = [a for a in achados if a[1] != TINTA]
+            check(f"{largura}px {tier}: âmbar como texto só sobre Tinta", not ruins, str(ruins))
+            check(f"{largura}px {tier}: o rótulo do topo foi visto (detector funciona)", any("door-rotulo" in a[0] for a in achados))
+            # Autoteste: um texto âmbar posto nas demonstrações (transparentes) e no Linho precisa ser pego.
+            page.evaluate(
+                """() => {
+                  for (const s of ['#demonstracoes h2', '#potencial h2', '#precos h2']) {
+                    const el = document.createElement('span');
+                    el.className = 'sonda-ambar';
+                    el.textContent = 'sonda';
+                    el.style.color = '#E3A02F';
+                    document.querySelector(s).appendChild(el);
+                  }
+                }"""
+            )
+            sondas = [a for a in page.evaluate(AMBAR_TEXTO_JS) if "sonda-ambar" in a[0]]
+            check(
+                f"{largura}px {tier}: autoteste pega âmbar sobre Creme e Linho",
+                len(sondas) == 3 and all(s[1] in (CREME, LINHO) for s in sondas),
+                str(sondas),
+            )
+            context.close()
+
+
+def test_faq_sem_js(browser):
+    context, page, errors = abrir_sem_js(browser)
+    itens = page.locator("#duvidas details")
+    check("5 perguntas em <details>", itens.count() == 5, str(itens.count()))
+    alvo = page.locator("#duvidas details", has_text="Quanto tempo leva")
+    resposta = alvo.locator("p", has_text="2 a 4 dias")
+    check("resposta fechada no início", not resposta.is_visible())
+    alvo.locator("summary").click()
+    check("sem JS: abrir o summary mostra '2 a 4 dias'", resposta.is_visible())
+    context.close()
+
+
+def abrir_sem_js(browser):
+    context = browser.new_context(viewport={"width": 390, "height": 844}, java_script_enabled=False, has_touch=True, is_mobile=True)
+    page = context.new_page()
+    page.goto("http://127.0.0.1:4180/", wait_until="load")
+    return context, page, []
+
+
+def test_faq_teclado_e_foco(browser):
+    context, page, errors = abrir(browser, 1440)
+    summary = page.locator("#duvidas summary").first
+    rolar_ate(page, "#duvidas")
+    summary.focus()
+    page.keyboard.press("Tab")
+    page.keyboard.press("Shift+Tab")
+    estilo = page.evaluate(
+        "(el) => { const s = getComputedStyle(el); return [el === document.activeElement, s.outlineStyle, s.outlineWidth]; }",
+        summary.element_handle(),
+    )
+    check("summary com foco visível", estilo[0] and estilo[1] != "none" and estilo[2] != "0px", str(estilo))
+    page.keyboard.press("Enter")
+    check("Enter abre a pergunta", page.locator("#duvidas details").first.evaluate("(d) => d.open"))
+    page.keyboard.press("Enter")
+    check("Enter fecha a pergunta", not page.locator("#duvidas details").first.evaluate("(d) => d.open"))
+    check("h2 de Dúvidas sem data-reveal", page.locator("#duvidas h2[data-reveal]").count() == 0)
+    context.close()
+
+
+def test_rodape_sem_redes(browser):
+    context, page, errors = abrir(browser, 1440)
+    redes = page.evaluate(
+        "() => [...document.querySelectorAll('a[href]')].map((a) => a.href)"
+        ".filter((h) => /instagram|facebook|tiktok|linkedin|twitter|x\\.com|youtube/i.test(h))"
+    )
+    check("nenhum link de rede social", not redes, str(redes))
+    rodape = page.locator("footer.rodape")
+    check("rodapé com o logo", rodape.locator("svg.logo-mark").count() == 1)
+    wa = rodape.locator('a[href^="https://wa.me/"]')
+    check("rodapé com um link de WhatsApp", wa.count() == 1, str(wa.count()))
+    if wa.count():
+        check("WhatsApp do rodapé com a mensagem própria", "saber mais sobre os sites" in unquote(wa.get_attribute("href")))
+    check("rodapé com o ano", "2026" in rodape.text_content())
+    final = page.locator("#contato a.btn-primario")
+    check("chamada final com botão", final.count() == 1)
+    if final.count():
+        check("botão final com a mensagem 'final'", "na tela de quem procura" in unquote(final.get_attribute("href")))
+    context.close()
+
+
+ESTADO_FLUTUANTE_JS = """
+() => {
+  const f = document.querySelector('a.whats-float');
+  const s = getComputedStyle(f);
+  const oculto = parseFloat(s.opacity) < 0.05 || s.visibility === 'hidden';
+  return { oculto, visivel: !oculto && parseFloat(s.opacity) > 0.95, r: f.getBoundingClientRect().toJSON() };
+}
+"""
+
+NAO_COBRE_JS = """
+(sel) => {
+  const f = document.querySelector('a.whats-float');
+  const s = getComputedStyle(f);
+  if (parseFloat(s.opacity) < 0.05 || s.visibility === 'hidden') return true;
+  const a = f.getBoundingClientRect();
+  return [...document.querySelectorAll(sel)].every((el) => {
+    const b = el.getBoundingClientRect();
+    return a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom;
+  });
+}
+"""
+
+
+def esperar(page, js, arg=None, timeout=4000):
+    try:
+        page.wait_for_function(js, arg=arg, timeout=timeout)
+        return True
+    except Exception:
+        return False
+
+
+def test_flutuante_nao_cobre(browser):
+    for tier in ("estatico", "completo"):
+        context, page, errors = abrir(browser, 390, tier)
+        f = page.locator("a.whats-float")
+        check(f"{tier}: um a.whats-float", f.count() == 1)
+        if f.count() != 1:
+            context.close()
+            continue
+        check(f"{tier}: nome acessível", f.get_attribute("aria-label") == "Falar no WhatsApp")
+        check(f"{tier}: mensagem flutuante", "Vim pelo site da Alcavo" in unquote(f.get_attribute("href")))
+        check(f"{tier}: oculto no topo", page.evaluate(ESTADO_FLUTUANTE_JS)["oculto"])
+        if tier == "completo":
+            abrir_porta(page)
+        rolar_ate(page, "#potencial", "start")
+        check(f"{tier}: aparece depois do topo", esperar(page, "() => (" + ESTADO_FLUTUANTE_JS + ")().visivel"))
+        botoes = page.locator("#precos a.plano-cta")
+        for i in range(botoes.count()):
+            rolar_ate(page, f"#precos article.plano:nth-of-type({i + 1}) a.plano-cta", "end")
+            ok = esperar(page, NAO_COBRE_JS, "#precos a.plano-cta")
+            check(f"{tier}: não cobre o Quero este {i + 1}", ok, str(page.evaluate(ESTADO_FLUTUANTE_JS)))
+        # Subindo de volta para antes dos preços, ele reaparece (o observador solta os cartões).
+        rolar_ate(page, "#como-funciona", "start")
+        check(f"{tier}: volta a aparecer fora dos preços", esperar(page, "() => (" + ESTADO_FLUTUANTE_JS + ")().visivel"))
+        rolar_ate(page, "#contato", "center")
+        check(f"{tier}: não cobre a chamada final", esperar(page, NAO_COBRE_JS, "#contato a, #contato h2"))
+        rolar_ate(page, "footer.rodape", "end")
+        check(f"{tier}: não cobre o rodapé", esperar(page, NAO_COBRE_JS, "footer.rodape a"))
+        check(f"{tier}: sem pageerror", not errors, str(errors))
+        context.close()
+
+
+def test_flutuante_movimento_reduzido(browser):
+    context, page, errors = abrir(browser, 390, "estatico", reduced_motion="reduce")
+    rolar_ate(page, "#potencial", "start")
+    check("reduce: aparece", esperar(page, "() => (" + ESTADO_FLUTUANTE_JS + ")().visivel"))
+    estilo = page.evaluate("() => { const s = getComputedStyle(document.querySelector('a.whats-float')); return [s.transform, s.transitionDuration]; }")
+    check("reduce: sem deslocamento nem transição", estilo[0] == "none" and all(float(d.strip()[:-1]) == 0 for d in estilo[1].split(",")), str(estilo))
+    context.close()
+
+
+def test_tipografia(browser):
+    for largura, h2 in ((1440, "36px"), (390, "28px")):
+        context, page, errors = abrir(browser, largura)
+        tamanhos = page.evaluate(
+            "() => ['potencial','como-funciona','precos','duvidas','contato']"
+            ".map((id) => getComputedStyle(document.querySelector('#' + id + ' h2')).fontSize)"
+        )
+        check(f"{largura}px: H2 {h2}", all(t == h2 for t in tamanhos), str(tamanhos))
+        botoes = page.evaluate(
+            "() => [...document.querySelectorAll('#precos .btn, #contato .btn')].map((b) => getComputedStyle(b).fontSize)"
+        )
+        check(f"{largura}px: botões 16px", botoes and all(t == "16px" for t in botoes), str(botoes))
+        corpo = page.evaluate(
+            "() => [...document.querySelectorAll('#potencial p, #como-funciona p, #duvidas details p')]"
+            ".map((p) => [parseFloat(getComputedStyle(p).fontSize), p.getBoundingClientRect().width / parseFloat(getComputedStyle(p).fontSize)])"
+        )
+        check(f"{largura}px: corpo 16 a 17 px", corpo and all(16 <= c[0] <= 17 for c in corpo), str(corpo[:3]))
+        # 65 caracteres de Manrope cabem em cerca de 34em; a linha não pode ser mais larga que isso.
+        check(f"{largura}px: linha do corpo até ~65 caracteres", all(c[1] <= 34.5 for c in corpo), str([round(c[1], 1) for c in corpo]))
+        rotulos = page.evaluate(
+            "() => [...document.querySelectorAll('.secao-rotulo')].map((r) => { const s = getComputedStyle(r);"
+            " return [s.fontSize, s.textTransform, s.letterSpacing]; })"
+        )
+        check(
+            f"{largura}px: rótulos 13px caixa alta 0,12em",
+            all(r[0] == "13px" and r[1] == "uppercase" and abs(float(r[2][:-2]) - 1.56) < 0.05 for r in rotulos),
+            str(rotulos),
+        )
+        context.close()
+
+
+def test_sem_rolagem_horizontal(browser):
+    for largura in (360, 390):
+        context, page, errors = abrir(browser, largura)
+        largo = page.evaluate("() => document.documentElement.scrollWidth - innerWidth")
+        check(f"{largura}px: sem rolagem horizontal", largo <= 0, str(largo))
+        fora = page.evaluate(
+            "() => [...document.querySelectorAll('main *, footer *')].filter((e) => {"
+            " const r = e.getBoundingClientRect(); return r.width && (r.right > innerWidth + 0.5 || r.left < -0.5); })"
+            ".map((e) => e.tagName + '.' + e.className).slice(0, 5)"
+        )
+        check(f"{largura}px: nada passa da borda", not fora, str(fora))
+        context.close()
+
+
+def test_costura_depois_da_porta(browser):
+    for largura, altura in ((1440, 900), (390, 844)):
+        for tier in ("completo", "leve", "estatico"):
+            context, page, errors = abrir(browser, largura, tier, viewport={"width": largura, "height": altura})
+            if tier != "estatico":
+                abrir_porta(page)
+            rolar_ate(page, "#potencial", "center")
+            medida = page.evaluate(
+                "() => { const t = document.querySelector('#topo').getBoundingClientRect();"
+                " const d = document.querySelector('#demonstracoes').getBoundingClientRect();"
+                " const p = document.querySelector('#potencial').getBoundingClientRect();"
+                " return [t.bottom, d.bottom, p.top]; }"
+            )
+            check(f"{largura}px {tier}: Potencial começa onde a porta termina", abs(medida[0] - medida[2]) < 1, str(medida))
+            check(f"{largura}px {tier}: demonstrações não invadem o Potencial", medida[1] <= medida[2] + 0.5, str(medida))
+            context.close()
+
+
+if __name__ == "__main__":
+    with sync_playwright() as p:
+        browser = p.chromium.launch(args=ARGS)
+        for teste in (
+            test_ancoras_ordem_e_fundos,
+            test_precos,
+            test_numeros_em_tinta,
+            test_ambar_nunca_texto_no_claro,
+            test_faq_sem_js,
+            test_faq_teclado_e_foco,
+            test_rodape_sem_redes,
+            test_flutuante_nao_cobre,
+            test_flutuante_movimento_reduzido,
+            test_tipografia,
+            test_sem_rolagem_horizontal,
+            test_costura_depois_da_porta,
+        ):
+            try:
+                teste(browser)
+            except Exception as erro:
+                check(f"{teste.__name__} terminou sem exceção", False, str(erro).splitlines()[0])
+        browser.close()
+    finish()

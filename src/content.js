@@ -59,7 +59,7 @@ export const potencial = {
     },
     {
       titulo: 'Abre rápido no celular',
-      texto: 'A maioria das pessoas procura pelo celular. O site abre depressa e é fácil de usar.',
+      texto: 'Muita gente procura pelo celular. O site abre depressa e é fácil de usar.',
     },
     {
       titulo: 'Passa confiança antes da visita',
@@ -77,8 +77,7 @@ export const passos = [
   {
     numero: 2,
     titulo: 'Criamos e colocamos no ar',
-    texto:
-      'O site fica na sua hospedagem. O domínio e a hospedagem ficam no seu nome, e a Alcavo publica.',
+    texto: 'O domínio e a hospedagem ficam no seu nome, e a Alcavo publica.',
   },
   {
     numero: 3,
@@ -152,8 +151,23 @@ export const faq = [
   },
 ];
 
+export const comoFunciona = {
+  titulo: 'Como funciona',
+};
+
+export const precos = {
+  titulo: 'Escolha o site do tamanho do seu negócio',
+  texto: 'Três faixas, da página simples à cena animada. Cada uma com sites de exemplo para você ver funcionando.',
+};
+
+export const duvidas = {
+  titulo: 'Dúvidas comuns',
+};
+
 export const chamadaFinal = {
+  rotulo: 'A porta está aberta',
   titulo: 'Vamos colocar seu negócio na tela de quem procura?',
+  texto: 'Conte um pouco sobre o seu negócio. A conversa começa no WhatsApp.',
   botao: 'Falar no WhatsApp',
   placement: 'final',
 };
