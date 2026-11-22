@@ -1,7 +1,7 @@
 # Alcavo, landing (Site05)
 
 Landing de uma página da Alcavo: sites para negócios locais, com a conversa no WhatsApp.
-Next.js (exportação estática), GSAP e Lenis. Ainda não publicada.
+Next.js (exportação estática), GSAP e Lenis. Endereço de produção: [alcavo00.vercel.app](https://alcavo00.vercel.app/).
 
 ## Rodar
 

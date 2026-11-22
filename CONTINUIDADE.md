@@ -4,7 +4,7 @@
 
 ## Estado atual
 
-Construída e revisada localmente na branch `construcao`. A rodada final da transição da porta foi concluída em 22/11/2026. **Não publicada.** Não publicar enquanto o card "Essencial" mostrar o espaço reservado "Em breve" (depende da reforma do site01, ver Pendências). O Essencial já tem um exemplo no ar (Véspera Skin Lab) e ainda reserva espaço para o site01.
+Construída e revisada na branch `construcao`. A rodada final da transição da porta foi concluída em 22/11/2026. Nicolas autorizou a publicação em `alcavo00.vercel.app` com a versão completa, incluindo o espaço "Em breve" do site01 no Essencial. Véspera Skin Lab é a demonstração disponível nesse plano. A reforma do site01 segue como trabalho separado.
 
 Na primeira correção da transição, registrada em `75fc31d`, passaram 64 testes de lógica e 395 verificações de navegador. A rodada final está detalhada no fim deste arquivo.
 
@@ -40,8 +40,8 @@ Abertura no Windows: dois cliques em `Abrir Site05.cmd`. Ele recompila e abre a 
 
 ## Pendências
 
-1. **Reforma do site01 como negócio local fictício** (projeto separado, obrigatório antes de publicar): o card Essencial mostra "Em breve" e não pode ir ao ar assim.
-2. **Passos para publicar:** decidir a URL final; trocar `SITE_URL` em `src/config/site.js`; `npm run build`; push só quando o Nicolas pedir; depois abrir a URL pública e conferir cabeçalhos, og:* e a prévia de compartilhamento.
+1. **Reforma do site01 como negócio local fictício** (projeto separado): substituir o espaço "Em breve" pelo novo exemplo quando estiver disponível.
+2. **Publicação:** endereço escolhido `https://alcavo00.vercel.app`. O `SITE_URL` em `src/config/site.js` alimenta canonical, `og:url`, `robots.txt` e `sitemap.xml`. Conferir o estado público e a validação na ficha do Site05 no Notion. Novos pushes e deploys dependem de pedido do Nicolas.
 3. Link do Instagram no rodapé, quando existir.
 4. IDs do Pixel da Meta e da tag do Google (e a nota de CSP acima).
 5. Cadastro no Google Search Console (somente o Nicolas).
@@ -51,8 +51,7 @@ Abertura no Windows: dois cliques em `Abrir Site05.cmd`. Ele recompila e abre a 
 
 Publicação e medição
 - Ao ligar a tag do Google, liberar `googleadservices.com`, `www.google.com` e `doubleclick.net` na CSP (`src/lib/csp.js`) e acrescentar testes: ID da tag sem rótulo de conversão não chama `gtag`; `fbq` que lança erro não impede o `gtag`.
-- `SITE_URL` (`src/config/site.js`) é um palpite: confirmar com o nome real do projeto na Vercel antes de publicar.
-- O card Essencial ainda mostra o espaço reservado "Em breve" (spec, seção 11): bloqueia a publicação.
+- O card Essencial mantém o espaço "Em breve" da futura demonstração do site01, conforme autorização de publicação de 22/11/2026.
 - A CSP de produção (`vercel.json`, gerada por `src/lib/csp.js`; hoje `script-src 'self'`, sem `unsafe-inline` com a medição desligada) difere da CSP do servidor local (`scripts/serve.mjs`, que usa hashes e `wasm-unsafe-eval`). `tests-browser/test_csp.py` carrega a página com a política real de produção e confere que não há violações; ao ligar a medição, rodar de novo.
 - Clique do meio (`auxclick`) nos links de WhatsApp não é medido (decisão de produto).
 
@@ -78,4 +77,9 @@ Testes
 - Código e testes em `src/lib/{archZoom,door}.js`, `src/sections/Door.jsx`, `src/styles/door.css`, `tests/` e `tests-browser/`. Inicializador em `Abrir Site05.cmd`, `scripts/fresh.ps1` e `scripts/serve.mjs`.
 - No Node 22.23.5, o inicializador executou `npm run fresh`, gerou a exportação e a prévia respondeu HTTP 200 em `127.0.0.1:4180`. `npm test` passou com 72 testes. A suíte Playwright passou com 430 verificações em 9 arquivos, incluindo movimento reduzido e navegação sem JavaScript. Nas quatro dimensões medidas, a velocidade do título na soltura passou de cerca de 0,52 para 1 px por pixel de rolagem. Nos trechos de ¼ de tela com o arco quase aberto, a média mínima foi de 0,26. Capturas conferidas em 1440×900 e 390×844. Medição em celular físico segue a confirmar.
 - A revisão de segurança da exportação estática seguiu o procedimento local e as referências de [Mayk Brito](https://maykbrito.dev/blog/seguran-a-para-vibe-code-apps-guia-completo/), [OWASP ASVS](https://owasp.org/projects/asvs/) e [Next.js Pages Router](https://nextjs.org/docs/pages/guides/static-exports). O teste de produção da CSP passou com a medição desligada. O `npm audit --omit=dev` retornou zero alertas e a inspeção do `dist/` não encontrou arquivos internos ou padrões de credenciais pesquisados.
-- [Tarefa no Notion]((link interno do Notion removido)). A publicação depende da reforma do site01, da definição da URL final e de pedido explícito do Nicolas.
+- [Tarefa no Notion]((link interno do Notion removido)). Ao concluir a rodada da porta, a reforma do site01 ainda condicionava a publicação. Nicolas autorizou o lançamento da versão atual na etapa seguinte.
+
+## 22/11/2026 · Autorização de publicação
+
+- Publicar a versão completa do Site05, com a reforma do site01 em separado. O código vai para o repositório privado [Defalt004/alcavo00](https://github.com/Defalt004/alcavo00). O projeto de implantação é `alcavo00` na Vercel.
+- Alteração de `SITE_URL` e regeneração de `robots.txt` e `sitemap.xml` pelo build. Validado localmente com `npm run fresh` e 72 testes de lógica no Node 22.23.5.
