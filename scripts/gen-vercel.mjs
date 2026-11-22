@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { buildCsp } from '../src/lib/csp.js';
 import { tracking } from '../src/config/tracking.js';
+import { SITE_URL } from '../src/config/site.js';
 
 const imutavel = 'public, max-age=31536000, immutable';
 
@@ -11,6 +12,14 @@ export function buildVercelConfig(cfg) {
     framework: null,
     buildCommand: 'npm run build',
     outputDirectory: 'dist',
+    redirects: [
+      {
+        source: '/:path*',
+        has: [{ type: 'host', value: 'alcavo00\\.vercel\\.app' }],
+        destination: `${SITE_URL}/:path*`,
+        permanent: true,
+      },
+    ],
     headers: [
       {
         source: '/(.*)',

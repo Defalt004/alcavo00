@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://alcavo00.vercel.app/sitemap.xml
+Sitemap: https://alcav.vercel.app/sitemap.xml
