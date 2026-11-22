@@ -62,6 +62,8 @@ function painter(section, stage, arch) {
 function setupCompleto({ section, stage, arch, inside, progress, hook }) {
   gsap.registerPlugin(ScrollTrigger);
   // O resize é tratado aqui embaixo (para guardar o progresso pelo layout antigo).
+  // ATENÇÃO: ScrollTrigger.config é GLOBAL. O refresh automático no resize fica desligado para a
+  // página inteira; só o Door refaz as medidas. Um ScrollTrigger futuro não pode contar com ele.
   ScrollTrigger.config({ ignoreMobileResize: true, autoRefreshEvents: 'visibilitychange,DOMContentLoaded,load' });
   const { measure, paint, clear } = painter(section, stage, arch);
   // O ScrollTrigger começa em -0,001 px: no topo o progresso vem como 7e-7. Prende as pontas.

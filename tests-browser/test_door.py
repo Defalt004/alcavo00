@@ -223,11 +223,22 @@ ARCO_NA_TELA = """() => {
 
 
 def test_arco_inteiro_no_celular(browser):
-    for query, altura in (("?tier=completo", 844), ("?tier=completo", 800), ("?tier=estatico", 800), ("?tier=leve", 800)):
+    casos = (
+        ("?tier=completo", 844),
+        ("?tier=completo", 800),
+        ("?tier=completo", 664),  # Safari do iPhone com as barras abertas
+        ("?tier=estatico", 800),
+        ("?tier=estatico", 664),
+        ("?tier=leve", 800),
+        ("?tier=leve", 664),
+    )
+    for query, altura in casos:
         context, page, errors = abrir(browser, 390, query, viewport={"width": 390, "height": altura}, **MOVIMENTO)
         page.wait_for_function("() => document.querySelector('#topo').dataset.tier !== undefined")
         r = page.evaluate(ARCO_NA_TELA)
         check(f"390x{altura} {query}: arco inteiro na tela, abaixo do texto", r["ok"], str(r))
+        h1 = page.evaluate("() => parseFloat(getComputedStyle(document.querySelector('#topo h1')).fontSize)")
+        check(f"390x{altura} {query}: H1 com pelo menos 36 px (R11)", h1 >= 36, f"{h1}px")
         context.close()
 
 
