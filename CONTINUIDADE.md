@@ -17,6 +17,8 @@ Construída e revisada na branch `construcao`. A rodada final da transição da 
 
 **Por que a porta mudou.** A posição do título das demonstrações desacelerava antes de a seção voltar à rolagem normal. No modo leve, o arco cobria o palco antes de os cartões entrarem na janela. `src/lib/door.js` calcula a curva de subida, `src/lib/archZoom.js` encaixa os cartões no vão e `src/sections/Door.jsx` aplica o movimento. O modo leve alarga o vão com CSS e mantém os cartões visíveis na rolagem nativa.
 
+**Qual modo abre na URL normal.** Após o relato do Nicolas em desktop e celular, a escolha automática passou a usar o modo completo quando o movimento está permitido. O modo estático atende `prefers-reduced-motion`. `src/lib/useTier.js` lê essa preferência e `src/lib/tier.js` escolhe o nível. Os sinais `navigator.hardwareConcurrency` e `navigator.deviceMemory` saíram da escolha porque podem variar por navegador, inclusive por proteção de privacidade do Brave. `?tier=completo|leve|estatico` continua disponível para verificação.
+
 **Próxima pendência de portfólio.** Quando o site01 reformado tiver uma URL própria, faça a captura da nova demonstração e atualize o item `id: 'site01'` em `src/content.js` e sua imagem em `public/demos/`. O Essencial inclui Véspera e o espaço do site01, o Profissional inclui Confete e o Sob medida inclui LUSTRO. Revise `tests-browser/test_demos.py` e `tests-browser/test_sections.py` conforme a mudança, pois hoje esses testes verificam o espaço reservado. A decisão de publicar a versão atual está registrada abaixo e é posterior ao bloqueio descrito na seção 11 do spec original.
 
 **Verificações já feitas.** A correção teve 72 testes de lógica e 430 verificações Playwright. Depois do ajuste de URL, os 72 testes locais passaram de novo com Node 22.23.5. Em produção, a validação em 1440×900 e 390×844 emulados conferiu HTTP 200, porta, demonstrações, WhatsApp, SEO e CSP. Veja os registros datados ao fim deste arquivo.
@@ -48,7 +50,7 @@ Abertura no Windows: dois cliques em `Abrir Site05.cmd`. Ele recompila e abre a 
 - **Prazo de 2 a 4 dias** (a confirmar se mantém).
 - **Indexação liberada (sem `noindex`, exceto na 404).** O objetivo é aparecer no Google; o cadastro no Search Console só o Nicolas pode fazer.
 - **Medição desligada até haver IDs.** Pixel da Meta e tag do Google só ligam quando o Nicolas informar os IDs em `src/config/tracking.js`. Ao ligar o Google, a CSP gerada em `src/lib/csp.js` precisa liberar também `googleadservices.com`, `www.google.com` e `doubleclick.net` (conversão do Google Ads).
-- **`border-radius` do arco animado.** Exceção registrada a "só transform e opacity": é um único elemento e o arco precisa virar retângulo; o nível `leve` e o estático cobrem aparelho fraco. Medir em celular fraco se houver queixa.
+- **`border-radius` do arco animado.** Exceção registrada a "só transform e opacity": é um único elemento e o arco precisa virar retângulo. O nível estático atende à preferência de movimento reduzido e o leve pode ser forçado em testes. Medir em celular físico se houver queixa de desempenho.
 - **Selo "Recomendado" em vez de "Mais escolhido".** Ainda não há clientes que tenham escolhido.
 - **Cabeçalho sólido depois da porta NÃO implementado.** O cabeçalho vive no palco fixo da porta; criar um cabeçalho fixo mudaria a porta. O botão flutuante do WhatsApp cobre a necessidade de "WhatsApp sempre à mão". Avisar o Nicolas.
 - Leve + recarregar no meio da página: entradas de 400 ms em vez de instantâneas; nada fica oculto.
@@ -98,3 +100,8 @@ Testes
 - Nicolas autorizou publicar a versão completa do Site05 e deixar a reforma do site01 em separado. O código foi para o repositório privado [Defalt004/alcavo00](https://github.com/Defalt004/alcavo00) antes do deploy no projeto `alcavo00` da Vercel.
 - Alteração de `SITE_URL` e regeneração de `robots.txt` e `sitemap.xml` pelo build. Validado localmente com `npm run fresh` e 72 testes de lógica no Node 22.23.5.
 - A branch `main` do GitHub recebeu `d1bdffd`. A Vercel implantou esse commit em produção com Node 22.x e exportação estática para `dist`. HTTP 200 e Playwright em 1440×900 e 390×844 confirmaram a porta, as quatro demonstrações, links do WhatsApp, canonical, Open Graph, imagem de compartilhamento, sitemap, robots e cabeçalhos de segurança. A página carregou sem violações de CSP e `/.git/config` respondeu 404. [Tarefa de publicação]((link interno do Notion removido)).
+
+## 22/11/2026 · Modo completo por padrão em desktop e celular
+
+- A primeira validação em produção usou a URL de teste com o modo completo forçado. No endereço normal, o seletor anterior podia escolher o modo leve quando o navegador informava até 4 núcleos ou 4 GB. O Brave retornou valores diferentes em contextos independentes de teste, e a seleção antiga foi reproduzida com os sinais de 4 núcleos e 4 GB.
+- Nicolas pediu a correção global após ver o comportamento também no celular. A geometria e o ritmo da animação completa continuam iguais ao teste anterior. `tests-browser/test_motion.py` agora abre o endereço normal, força apenas os sinais de hardware e verifica a animação durante a rolagem em desktop e celular, além do modo estático quando a preferência de movimento reduzido está ativa.

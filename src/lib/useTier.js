@@ -5,13 +5,9 @@ function prefersReducedMotion() {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-// Capacidades do aparelho (só no navegador).
+// Preferência de movimento do navegador.
 export function detectEnv() {
-  return {
-    reduceMotion: prefersReducedMotion(),
-    cores: typeof navigator === 'undefined' ? undefined : navigator.hardwareConcurrency,
-    memory: typeof navigator === 'undefined' ? undefined : navigator.deviceMemory,
-  };
+  return { reduceMotion: prefersReducedMotion() };
 }
 
 // `?tier=completo|leve|estatico` força o nível (QA e testes).

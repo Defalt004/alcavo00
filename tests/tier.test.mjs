@@ -5,14 +5,8 @@ import { pickTier } from '../src/lib/tier.js';
 test('movimento reduzido -> estatico', () => {
   assert.equal(pickTier({ reduceMotion: true, cores: 8, memory: 8 }), 'estatico');
 });
-test('cores 4 -> leve', () => {
-  assert.equal(pickTier({ reduceMotion: false, cores: 4, memory: 8 }), 'leve');
-});
-test('memory 4 -> leve', () => {
-  assert.equal(pickTier({ reduceMotion: false, cores: 8, memory: 4 }), 'leve');
-});
-test('computador comum -> completo', () => {
-  assert.equal(pickTier({ reduceMotion: false, cores: 8, memory: 8 }), 'completo');
+test('sinais de hardware limitados -> completo quando o movimento é permitido', () => {
+  assert.equal(pickTier({ reduceMotion: false, cores: 4, memory: 4 }), 'completo');
 });
 test('campos ausentes -> completo', () => {
   assert.equal(pickTier({ reduceMotion: false }), 'completo');

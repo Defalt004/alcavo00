@@ -235,6 +235,31 @@ def test_salto_de_rolagem(browser):
     context.close()
 
 
+def test_selecao_automatica_com_sinais_limitados(browser):
+    for nome, largura, toque, movimento, esperado in (
+        ('desktop', 1440, False, 'no-preference', 'completo'),
+        ('celular', 390, True, 'no-preference', 'completo'),
+        ('desktop com movimento reduzido', 1440, False, 'reduce', 'estatico'),
+        ('celular com movimento reduzido', 390, True, 'reduce', 'estatico'),
+    ):
+        context = browser.new_context(viewport={'width': largura, 'height': 844},
+                                      has_touch=toque, is_mobile=toque, reduced_motion=movimento)
+        context.add_init_script('''
+          Object.defineProperty(navigator, 'hardwareConcurrency', {get: () => 4});
+          Object.defineProperty(navigator, 'deviceMemory', {get: () => 4});
+        ''')
+        page = context.new_page()
+        page.goto(BASE, wait_until='load')
+        page.wait_for_function("() => document.querySelector('#topo').dataset.tier")
+        atual = page.locator('#topo').get_attribute('data-tier')
+        check(f'{nome} com sinais 4/4: escolhe {esperado}', atual == esperado, f'escolheu {atual}')
+        if atual == esperado == 'completo':
+            page.evaluate('() => window.scrollTo(0, innerHeight * 0.8)')
+            page.wait_for_function("() => Number(document.querySelector('#topo').dataset.doorProgress) > 0.2")
+            check(f'{nome} sem parâmetro na URL: porta avança com a rolagem', page.locator('.pin-spacer').count() == 1)
+        context.close()
+
+
 def test_leve(browser):
     context, page, errors = abrir(browser, 390, "?tier=leve", **MOVIMENTO)
     esperar_tier(page, "leve")
@@ -297,6 +322,7 @@ if __name__ == "__main__":
             test_titulos_intactos,
             test_salto_de_rolagem,
             test_leve,
+            test_selecao_automatica_com_sinais_limitados,
             test_hover_botoes,
         ):
             try:

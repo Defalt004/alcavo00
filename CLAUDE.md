@@ -4,7 +4,8 @@ Responda em português do Brasil. Use o estado atual em `CONTINUIDADE.md` para r
 
 ## Ponto de retomada
 
-- A correção da porta já foi concluída em `2ab06d9`. Produção verificada em [alcavo00.vercel.app](https://alcavo00.vercel.app/) no commit `d1bdffd` de `origin/main`.
+- A correção da porta foi concluída em `2ab06d9`. A primeira publicação em [alcavo00.vercel.app](https://alcavo00.vercel.app/) foi `d1bdffd`. Consulte `origin/main` e a Vercel para identificar a versão publicada mais recente.
+- A URL normal usa o modo completo em desktop e celular quando o movimento está permitido. `prefers-reduced-motion` seleciona o modo estático. Os níveis forçados com `?tier=` servem para teste.
 - Nesta pasta, a linha de trabalho é `construcao`. Confira `git status --short --branch` e `git log -5 --oneline --decorate` antes de editar. O `main` local ainda aponta para o planejamento inicial.
 - A publicação incluiu o espaço **Em breve** do site01 por decisão do Nicolas. A próxima mudança nessa demonstração começa quando houver uma URL própria para o site01 reformado. Trate a reforma como projeto separado.
 - Para testar no Windows, abra `Abrir Site05.cmd`. Qualquer novo push ou deploy exige um pedido do Nicolas para essa publicação.
