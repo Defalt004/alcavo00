@@ -29,9 +29,12 @@
   min-height: 100vh;
   min-height: 100svh;
 }
-.door[data-tier='completo'] .door-stage,
+.door[data-tier='completo'] .door-stage {
+  height: 100vh;
+}
 .door[data-tier='leve'] .door-stage {
   height: 100vh;
+  height: 100svh;
 }
 /* O conteúdo cabe na tela pequena do celular (com a barra de endereço aberta). */
 .door[data-tier='completo'] .door-frame,

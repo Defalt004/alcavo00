@@ -238,11 +238,13 @@ def test_salto_de_rolagem(browser):
 def test_selecao_automatica_com_sinais_limitados(browser):
     for nome, largura, toque, movimento, esperado in (
         ('desktop', 1440, False, 'no-preference', 'completo'),
-        ('celular', 390, True, 'no-preference', 'completo'),
+        ('celular', 390, True, 'no-preference', 'leve'),
+        ('celular deitado', 844, True, 'no-preference', 'leve'),
         ('desktop com movimento reduzido', 1440, False, 'reduce', 'estatico'),
         ('celular com movimento reduzido', 390, True, 'reduce', 'estatico'),
     ):
-        context = browser.new_context(viewport={'width': largura, 'height': 844},
+        altura = 390 if toque and largura > 700 else 844
+        context = browser.new_context(viewport={'width': largura, 'height': altura},
                                       has_touch=toque, is_mobile=toque, reduced_motion=movimento)
         context.add_init_script('''
           Object.defineProperty(navigator, 'hardwareConcurrency', {get: () => 4});
@@ -257,6 +259,21 @@ def test_selecao_automatica_com_sinais_limitados(browser):
             page.evaluate('() => window.scrollTo(0, innerHeight * 0.8)')
             page.wait_for_function("() => Number(document.querySelector('#topo').dataset.doorProgress) > 0.2")
             check(f'{nome} sem parâmetro na URL: porta avança com a rolagem', page.locator('.pin-spacer').count() == 1)
+            check(f'{nome}: Lenis ativo', page.locator('html.lenis').count() == 1)
+        elif atual == esperado == 'leve':
+            check(f'{nome}: rolagem nativa sem seção presa', page.locator('.pin-spacer, html.lenis').count() == 0)
+            check(f'{nome}: arco começa fechado', page.locator('#topo').get_attribute('data-door-progress') == '0')
+            page.evaluate('() => window.scrollTo(0, innerHeight * 0.25)')
+            page.wait_for_function("() => document.querySelector('#topo').dataset.doorProgress === '1'")
+            page.wait_for_function("() => new DOMMatrix(getComputedStyle(document.querySelector('.door-way')).transform).a >= 1.54")
+            check(f'{nome}: arco abre com a rolagem', True)
+            check(f'{nome}: demonstrações seguem logo após o topo', page.evaluate(
+                """() => {
+                  const stage = document.querySelector('.door-stage').getBoundingClientRect();
+                  const demos = document.querySelector('.door-inside').getBoundingClientRect();
+                  return stage.top < 0 && Math.abs(stage.bottom - demos.top) < 1;
+                }"""
+            ))
         context.close()
 
 

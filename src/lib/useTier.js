@@ -1,13 +1,16 @@
 export const TIERS = ['completo', 'leve', 'estatico'];
 
-function prefersReducedMotion() {
+function matchesMedia(query) {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  return window.matchMedia(query).matches;
 }
 
-// Preferência de movimento do navegador.
+// Preferência de movimento e entrada principal, sem sinais de hardware ou largura da janela.
 export function detectEnv() {
-  return { reduceMotion: prefersReducedMotion() };
+  return {
+    reduceMotion: matchesMedia('(prefers-reduced-motion: reduce)'),
+    touch: matchesMedia('(pointer: coarse)'),
+  };
 }
 
 // `?tier=completo|leve|estatico` força o nível (QA e testes).

@@ -1,4 +1,5 @@
-// A URL de teste pode forçar os três níveis. A escolha automática respeita o movimento reduzido.
+// Para toque, a porta abre com CSS e a página segue a rolagem nativa.
 export function pickTier(env) {
-  return env?.reduceMotion ? 'estatico' : 'completo';
+  if (env?.reduceMotion) return 'estatico';
+  return env?.touch ? 'leve' : 'completo';
 }

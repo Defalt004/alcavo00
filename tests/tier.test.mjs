@@ -12,3 +12,7 @@ test('campos ausentes -> completo', () => {
   assert.equal(pickTier({ reduceMotion: false }), 'completo');
   assert.equal(pickTier(), 'completo');
 });
+test('toque como ponteiro principal -> leve, com preferência por estático quando solicitada', () => {
+  assert.equal(pickTier({ touch: true }), 'leve');
+  assert.equal(pickTier({ touch: true, reduceMotion: true }), 'estatico');
+});
