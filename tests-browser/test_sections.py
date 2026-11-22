@@ -255,8 +255,8 @@ def test_faq_teclado_e_foco(browser):
     pg.goto(BASE, wait_until="load")
     html = pg.content()
     sem_js.close()
-    h2s = re.findall(r"<h2\b.*?</h2>", html, re.S)
-    check("sem JavaScript: todo h2 já traz máscaras .rv-w do servidor", len(h2s) >= 5 and all('class="rv-w"' in h for h in h2s), str(len(h2s)))
+    h2s = [h for h in re.findall(r"<h2.*?</h2>", html, re.S) if 'data-reveal="linhas"' in h]
+    check("sem JavaScript: todo h2 animado já traz máscaras .rv-w do servidor", len(h2s) == 5 and all('class="rv-w"' in h for h in h2s), str(len(h2s)))
     duvidas = [h for h in h2s if "Dúvidas" in h]
     check("sem JavaScript: h2 de Dúvidas vem com máscaras", len(duvidas) == 1 and "rv-w" in duvidas[0])
 
