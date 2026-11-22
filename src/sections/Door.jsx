@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Header from '../components/Header';
+import Seta from '../components/Seta';
 import { hero } from '../content';
 import { contactHref } from '../lib/whatsapp';
 import { doorState } from '../lib/door';
@@ -250,6 +251,7 @@ export default function Door({ tier = null, children }) {
                 <p className="door-sub">{hero.subtitulo}</p>
                 <a className="btn btn-primario door-cta" href={contactHref(hero.placement)} target="_blank" rel="noopener noreferrer">
                   {hero.botao}
+                  <Seta />
                 </a>
               </div>
               <div className="door-slot">

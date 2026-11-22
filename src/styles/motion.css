@@ -1,0 +1,150 @@
+/*
+ * Movimento global (tokens do Site04). Só transform e opacity animam.
+ * Os estados escondidos só valem com html[data-motion], que o JavaScript liga quando o movimento é
+ * permitido e o nível não é 'estatico' (lib/motion.js, initMotion). Sem JavaScript, com
+ * prefers-reduced-motion ou no estático, tudo fica visível e parado.
+ * As demonstrações não levam data-reveal: a porta já as faz entrar (door.css, --inside).
+ */
+:root {
+  --duration-stagger: 40ms;
+  --duration-micro: 80ms;
+  --duration-quick: 150ms;
+  --duration-fast: 250ms;
+  --duration-slow: 400ms;
+  --duration-very-slow: 500ms;
+  --ease-smooth-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --distance-base: 8px;
+  --distance-medium: 12px;
+}
+
+/* ---------- Revelação: cards, textos e itens entram em cascata, uma vez ---------- */
+html[data-motion] [data-reveal]:not([data-reveal='linhas']):not(.is-revealed) {
+  opacity: 0;
+  transform: translate3d(0, var(--distance-medium), 0);
+}
+html[data-motion] [data-reveal]:not([data-reveal='linhas']).is-revealed {
+  animation: rv-up var(--duration-slow) var(--ease-smooth-out) var(--rv-d, 0ms) backwards;
+}
+@keyframes rv-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, var(--distance-medium), 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* ---------- Títulos: as palavras sobem por linha atrás de uma máscara ---------- */
+/* A máscara é inline-block sempre (com e sem movimento), alinhada ao topo, com folga para acentos e
+   descendentes que a margem negativa devolve: ligar o data-motion não muda o layout do título. */
+.rv-w {
+  display: inline-block;
+  vertical-align: top;
+  padding: 0.1em 0 0.22em;
+  margin: -0.1em 0 -0.22em;
+}
+.rv-wi {
+  display: inline-block;
+}
+html[data-motion] .rv-w {
+  overflow: hidden;
+}
+html[data-motion] [data-reveal='linhas']:not(.is-revealed) .rv-wi {
+  transform: translate3d(0, 140%, 0);
+}
+html[data-motion] [data-reveal='linhas'].is-revealed .rv-wi {
+  animation: rv-line var(--duration-very-slow) var(--ease-smooth-out) calc(var(--rv-l, 0) * var(--duration-micro))
+    backwards;
+}
+@keyframes rv-line {
+  from {
+    transform: translate3d(0, 140%, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Já estava na tela (ou acima) quando o movimento ligou: aparece sem animar, sem piscar. */
+html[data-motion] [data-reveal].is-revealed.rv-instant,
+html[data-motion] [data-reveal].is-revealed.rv-instant .rv-wi {
+  animation: none;
+}
+
+/* ---------- Dúvidas: a resposta assenta ao abrir (o <details> nativo continua abrindo na hora) ---------- */
+html[data-motion] .faq-item[open] > p {
+  animation: rv-abre var(--duration-fast) var(--ease-smooth-out);
+}
+@keyframes rv-abre {
+  from {
+    opacity: 0;
+    transform: translate3d(0, calc(var(--distance-base) * -1), 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* ---------- Microinterações (só com ponteiro fino; o toque não fica com hover preso) ---------- */
+.btn-seta {
+  flex: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .btn,
+  .btn-seta,
+  .demo-link,
+  .plano-demo {
+    transition: transform var(--duration-quick) var(--ease-smooth-out);
+  }
+  .demo,
+  .plano {
+    transition: transform var(--duration-fast) var(--ease-smooth-out);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .btn:hover {
+    transform: translate3d(0, -2px, 0);
+  }
+  .btn:hover .btn-seta {
+    transform: translate3d(4px, 0, 0);
+  }
+  .demo-link:hover,
+  .plano-demo:hover {
+    transform: translate3d(3px, 0, 0);
+  }
+  /* Cards: sobem de leve, sem mudar o layout (só transform). */
+  .demo:hover,
+  .plano:hover {
+    transform: translate3d(0, -4px, 0);
+  }
+  .whats-float[data-visivel]:hover {
+    transform: translate3d(0, -2px, 0);
+  }
+}
+
+/* Apertar (mouse ou toque): depois do hover, para valer por cima dele. */
+@media (prefers-reduced-motion: no-preference) {
+  .btn:active {
+    transform: translate3d(0, 0, 0) scale(0.98);
+  }
+}
+
+/* Troca de cor no hover (sem movimento): também só com ponteiro fino. */
+@media (hover: hover) and (pointer: fine) {
+  .btn-tinta:hover {
+    background: var(--tinta);
+    color: var(--creme);
+  }
+  .faq-item summary:hover .faq-sinal {
+    background: var(--tinta);
+  }
+  .faq-item summary:hover .faq-sinal::before,
+  .faq-item summary:hover .faq-sinal::after {
+    background: var(--creme);
+  }
+}

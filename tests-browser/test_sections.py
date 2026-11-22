@@ -247,7 +247,9 @@ def test_faq_teclado_e_foco(browser):
     check("Enter abre a pergunta", page.locator("#duvidas details").first.evaluate("(d) => d.open"))
     page.keyboard.press("Enter")
     check("Enter fecha a pergunta", not page.locator("#duvidas details").first.evaluate("(d) => d.open"))
-    check("h2 de Dúvidas sem data-reveal", page.locator("#duvidas h2[data-reveal]").count() == 0)
+    # Task 7: o título revela por linha sem reescrever o texto (o React é dono dos nós).
+    titulo = " ".join(page.locator("#duvidas h2").text_content().split())
+    check("h2 de Dúvidas com o texto intacto", titulo == "Dúvidas comuns", titulo)
     context.close()
 
 

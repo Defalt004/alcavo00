@@ -1,3 +1,4 @@
+import Titulo from '../components/Titulo';
 import { comoFunciona, passos } from '../content';
 
 // Como funciona (Creme): três passos, números em Tinta.
@@ -5,10 +6,10 @@ export default function ComoFunciona() {
   return (
     <section id="como-funciona" className="secao secao-creme como" aria-labelledby="como-funciona-titulo">
       <div className="secao-inner">
-        <h2 id="como-funciona-titulo">{comoFunciona.titulo}</h2>
+        <Titulo id="como-funciona-titulo">{comoFunciona.titulo}</Titulo>
         <ol className="passos">
           {passos.map((p) => (
-            <li key={p.numero} className="passo">
+            <li key={p.numero} className="passo" data-reveal>
               <span className="passo-numero" aria-hidden="true">
                 {p.numero}
               </span>

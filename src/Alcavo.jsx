@@ -10,6 +10,7 @@ import Footer from './components/Footer';
 import WhatsFloat from './components/WhatsFloat';
 import { pickTier } from './lib/tier';
 import { detectEnv, forcedTier } from './lib/useTier';
+import { initMotion } from './lib/motion';
 
 export default function Alcavo() {
   // null até o navegador decidir (e no HTML sem JavaScript): a porta fica aberta, sem animação.
@@ -18,6 +19,10 @@ export default function Alcavo() {
   useEffect(() => {
     setTier(forcedTier() ?? pickTier(detectEnv()));
   }, []);
+
+  // Revelações na rolagem. Efeito comum: roda depois do useLayoutEffect da porta, que já devolveu a
+  // rolagem ao recarregar; o que estiver na tela nessa hora aparece sem animar.
+  useEffect(() => initMotion(tier), [tier]);
 
   return (
     <>

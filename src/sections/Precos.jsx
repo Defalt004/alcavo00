@@ -1,5 +1,7 @@
 import { demos, planos, precos } from '../content';
 import { contactHref } from '../lib/whatsapp';
+import Seta from '../components/Seta';
+import Titulo from '../components/Titulo';
 
 const porId = Object.fromEntries(demos.map((d) => [d.id, d]));
 
@@ -24,8 +26,10 @@ export default function Precos() {
     <section id="precos" className="secao secao-creme precos" aria-labelledby="precos-titulo">
       <div className="secao-inner">
         <div className="secao-cabeca">
-          <h2 id="precos-titulo">{precos.titulo}</h2>
-          <p className="secao-texto">{precos.texto}</p>
+          <Titulo id="precos-titulo">{precos.titulo}</Titulo>
+          <p className="secao-texto" data-reveal>
+            {precos.texto}
+          </p>
         </div>
         <div className="planos">
           {planos.map((p) => {
@@ -34,6 +38,7 @@ export default function Precos() {
               <article
                 key={p.id}
                 className="plano"
+                data-reveal
                 data-destaque={p.destaque ? '' : undefined}
                 aria-labelledby={`plano-${p.id}`}
               >
@@ -63,6 +68,7 @@ export default function Precos() {
                   rel="noopener noreferrer"
                 >
                   Quero este
+                  <Seta />
                   <span className="sr-only"> (plano {p.nome}, abre o WhatsApp)</span>
                 </a>
               </article>

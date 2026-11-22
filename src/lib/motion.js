@@ -86,72 +86,93 @@ export function startLenis() {
 
 const noop = () => {};
 
-// Divide o texto do título em palavras dentro de máscaras e numera as linhas visuais.
-function splitLines(el) {
-  const original = el.textContent;
-  const words = original.trim().split(/\s+/);
-  el.textContent = '';
-  const nodes = words.map((word, i) => {
-    const mask = document.createElement('span');
-    mask.className = 'rv-w';
-    const inner = document.createElement('span');
-    inner.className = 'rv-wi';
-    inner.textContent = word;
-    mask.appendChild(inner);
-    el.appendChild(mask);
-    if (i < words.length - 1) el.appendChild(document.createTextNode(' '));
-    return mask;
-  });
-  let line = -1;
-  let lastTop = null;
-  nodes.forEach((n) => {
-    if (lastTop === null || Math.abs(n.offsetTop - lastTop) > 2) {
-      line += 1;
-      lastTop = n.offsetTop;
-    }
-    n.style.setProperty('--rv-l', String(Math.min(line, 4)));
-  });
-  el.setAttribute('data-split', '');
-  return () => {
-    el.removeAttribute('data-split');
-    el.textContent = original;
-  };
+// Revelação: o atraso da cascata (40 ms por passo, no máximo 7) vem da posição entre os irmãos que
+// também têm data-reveal. Títulos (data-reveal="linhas") não entram: neles quem sobe são as palavras.
+function setStagger(el) {
+  const irmaos = el.parentElement
+    ? [...el.parentElement.children].filter((c) => c.hasAttribute('data-reveal') && c.dataset.reveal !== 'linhas')
+    : [el];
+  el.style.setProperty('--rv-d', `${Math.min(Math.max(irmaos.indexOf(el), 0), 7) * 40}ms`);
 }
 
-// Revelação: títulos h2 sobem por linhas atrás de máscara; os demais entram em cascata escalonada
-// pelo índice no grupo. Só na primeira vez. Retorna a limpeza.
-export function reveal(root = document) {
-  if (!motionAllowed()) return noop;
-  const els = [...root.querySelectorAll('[data-reveal]')];
-  const undo = [];
-  els.forEach((el) => {
-    if (el.tagName === 'H2') {
-      undo.push(splitLines(el));
-      return;
+// Títulos: numera a linha visual de cada palavra (--rv-l, até 4) na hora de revelar, com o layout
+// final. Só mexe no style das máscaras; o texto e os filhos são do React (components/Titulo.jsx).
+function numberLines(h) {
+  let linha = -1;
+  let topo = null;
+  h.querySelectorAll('.rv-w').forEach((w) => {
+    if (topo === null || Math.abs(w.offsetTop - topo) > 2) {
+      linha += 1;
+      topo = w.offsetTop;
     }
-    const group = el.parentElement
-      ? [...el.parentElement.children].filter((c) => c.hasAttribute('data-reveal'))
-      : [el];
-    const i = Math.min(group.indexOf(el), 7);
-    el.style.setProperty('--rv-d', `${i * 40}ms`);
-    undo.push(() => el.style.removeProperty('--rv-d'));
+    w.style.setProperty('--rv-l', String(Math.min(linha, 4)));
   });
-  const io = new IntersectionObserver(
+}
+
+// Liga o movimento global da página (motion.css). Só com movimento permitido e fora do 'estatico';
+// sem isso nem o <html data-motion> existe e tudo fica visível. Cada [data-reveal] entra uma vez.
+// - O que já está na tela ou acima dela ao ligar aparece na hora, sem animar (sem piscar ao
+//   recarregar no meio da página). Chamar depois que a porta devolveu a rolagem.
+// - O IntersectionObserver revela o que entra na tela; um salto de rolagem (End, âncora) pode levar
+//   um elemento de baixo para cima da tela sem nunca cruzá-la, então, quando a rolagem para, tudo o
+//   que ficou acima ou dentro da tela é revelado.
+// Retorna a limpeza (desfaz tudo; seguro para a montagem dupla do StrictMode).
+export function initMotion(tier) {
+  if (!tier || tier === 'estatico' || !motionAllowed()) return noop;
+  const html = document.documentElement;
+  const els = [...document.querySelectorAll('[data-reveal]')];
+  const pendentes = new Set(els);
+  let io = null;
+
+  const mostrar = (el, instantaneo) => {
+    if (!pendentes.delete(el)) return;
+    io?.unobserve(el);
+    if (el.dataset.reveal === 'linhas') numberLines(el);
+    if (instantaneo) el.classList.add('rv-instant');
+    el.classList.add('is-revealed');
+  };
+
+  els.forEach((el) => {
+    if (el.dataset.reveal !== 'linhas') setStagger(el);
+    if (el.getBoundingClientRect().top < window.innerHeight) mostrar(el, true);
+  });
+  html.setAttribute('data-motion', '');
+
+  io = new IntersectionObserver(
     (entries) => {
       entries.forEach((en) => {
-        // acima da tela (recarregou no meio da página) também conta como já visto
-        if (en.isIntersecting || en.boundingClientRect.top < 0) {
-          en.target.classList.add('is-revealed');
-          io.unobserve(en.target);
-        }
+        if (en.isIntersecting) mostrar(en.target, false);
+        else if (en.boundingClientRect.bottom < 0) mostrar(en.target, true);
       });
     },
     { threshold: 0.12, rootMargin: '0px 0px -6% 0px' },
   );
-  els.forEach((el) => io.observe(el));
+  pendentes.forEach((el) => io.observe(el));
+
+  let parado = 0;
+  const assentar = () => {
+    parado = 0;
+    pendentes.forEach((el) => {
+      const r = el.getBoundingClientRect();
+      if (r.bottom < 0) mostrar(el, true);
+      else if (r.top < window.innerHeight) mostrar(el, false);
+    });
+  };
+  const onScroll = () => {
+    clearTimeout(parado);
+    parado = setTimeout(assentar, 150);
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+
   return () => {
+    clearTimeout(parado);
+    window.removeEventListener('scroll', onScroll);
     io.disconnect();
-    els.forEach((el) => el.classList.remove('is-revealed'));
-    undo.forEach((fn) => fn());
+    html.removeAttribute('data-motion');
+    els.forEach((el) => {
+      el.classList.remove('is-revealed', 'rv-instant');
+      el.style.removeProperty('--rv-d');
+      el.querySelectorAll('.rv-w').forEach((w) => w.style.removeProperty('--rv-l'));
+    });
   };
 }
