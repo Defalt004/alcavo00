@@ -271,7 +271,7 @@ Comportamento:
 Detalhes:
 - **Preços:**
   - Formato "a partir de R$ 1.490" (`toLocaleString('pt-BR')`).
-  - O cartão Profissional leva o selo "Mais escolhido" e borda Âmbar de 2 px.
+  - O cartão Profissional leva o selo "Recomendado" (R12: sem afirmar nada sobre clientes) e borda Âmbar de 2 px.
   - Cada cartão lista os exemplos e um link "ver demonstração" para a URL do demo correspondente. Para o site01 pendente, o link não aparece.
   - Botão "Quero este" com `contactHref(plano.placement)`.
 - **Dúvidas:** `<details>`/`<summary>` nativos, para funcionar sem JavaScript.
