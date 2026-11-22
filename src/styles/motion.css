@@ -38,12 +38,12 @@ html[data-motion] [data-reveal]:not([data-reveal='linhas']).is-revealed {
 
 /* ---------- Títulos: as palavras sobem por linha atrás de uma máscara ---------- */
 /* A máscara é inline-block sempre (com e sem movimento), alinhada ao topo, com folga para acentos e
-   descendentes que a margem negativa devolve: ligar o data-motion não muda o layout do título. */
+   descendentes (e 0,06em nas laterais, para não cortar a última letra) que a margem negativa devolve: ligar o data-motion não muda o layout do título. */
 .rv-w {
   display: inline-block;
   vertical-align: top;
-  padding: 0.1em 0 0.22em;
-  margin: -0.1em 0 -0.22em;
+  padding: 0.1em 0.06em 0.22em;
+  margin: -0.1em -0.06em -0.22em;
 }
 .rv-wi {
   display: inline-block;

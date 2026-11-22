@@ -195,6 +195,11 @@ def test_titulos_intactos(browser):
     sem = page.evaluate(medir)
     page.evaluate("() => document.documentElement.setAttribute('data-motion', '')")
     check("data-motion não muda o layout dos títulos", com == sem, f"{com} != {sem}")
+    folga = page.evaluate(
+        """() => [...document.querySelectorAll('h2 .rv-w')].map((w) => {
+          const c = getComputedStyle(w); return [parseFloat(c.paddingLeft), parseFloat(c.paddingRight)]; })"""
+    )
+    check("máscara .rv-w tem folga lateral (não corta a última letra)", len(folga) > 0 and all(l > 0 and r > 0 for l, r in folga), str(folga[:2]))
     check("títulos: sem pageerror", not errors, str(errors))
     context.close()
 
