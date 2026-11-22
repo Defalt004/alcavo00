@@ -320,3 +320,35 @@
     height: clamp(120px, calc(100svh - 430px), 300px);
   }
 }
+
+/* Tela larga e baixa (celular deitado, janela baixa): título, subtítulo e botão precisam caber no palco. */
+@media (min-width: 700px) and (max-height: 560px) {
+  .site-header {
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+  .door-hero {
+    padding-bottom: 0;
+  }
+  .door-rotulo {
+    margin-bottom: 8px;
+  }
+  .door-hero h1 {
+    font-size: 36px;
+  }
+  .door-sub {
+    margin: 10px 0 16px;
+    font-size: 16px;
+  }
+  .door[data-tier='completo'] .door-hint {
+    display: none;
+  }
+}
+@media (min-width: 700px) and (max-height: 420px) {
+  .door-rotulo {
+    display: none;
+  }
+  .door-sub {
+    margin: 8px 0 12px;
+  }
+}

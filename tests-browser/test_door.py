@@ -242,6 +242,32 @@ def test_arco_inteiro_no_celular(browser):
         context.close()
 
 
+def test_topo_cabe_em_tela_baixa_e_larga(browser):
+    """Celular deitado e janelas baixas: título, subtítulo e botão cabem no palco antes de rolar."""
+    medir = """() => {
+      const stage = document.querySelector('.door-stage').getBoundingClientRect();
+      const cta = document.querySelector('.door-hero .btn').getBoundingClientRect();
+      const h1 = document.querySelector('#topo h1').getBoundingClientRect();
+      return { stage: stage.bottom, cta: cta.bottom, h1top: h1.top, h1bottom: h1.bottom, vh: innerHeight };
+    }"""
+    for largura, altura in ((844, 390), (932, 430), (740, 360), (1280, 600), (1366, 657)):
+        for query in ("?tier=completo", "?tier=estatico"):
+            context, page, errors = abrir(
+                browser, largura, query, viewport={"width": largura, "height": altura}, has_touch=True, **MOVIMENTO
+            )
+            page.wait_for_function("() => document.querySelector('#topo').dataset.tier !== undefined")
+            if "completo" in query:
+                esperar_porta(page)
+            r = page.evaluate(medir)
+            nome = f"{largura}x{altura} {query}"
+            if "completo" in query:
+                check(f"{nome}: botão do topo termina dentro do palco", r["cta"] <= r["stage"] + 0.5, str(r))
+                check(f"{nome}: H1 inteiro na tela", r["h1top"] >= 0 and r["h1bottom"] <= r["vh"], str(r))
+            else:
+                check(f"{nome}: botão do topo termina dentro da janela ou da página", r["cta"] <= max(r["stage"], r["vh"]) + 0.5 or r["stage"] > r["vh"], str(r))
+            context.close()
+
+
 def test_leve_abre_com_transicao(browser):
     context, page, errors = abrir(browser, 1440, "?tier=leve", **MOVIMENTO)
     page.wait_for_function("() => document.querySelector('#topo').dataset.tier === 'leve'")
@@ -271,6 +297,7 @@ if __name__ == "__main__":
             test_giro_preserva_progresso,
             test_sem_rolagem_horizontal,
             test_arco_inteiro_no_celular,
+            test_topo_cabe_em_tela_baixa_e_larga,
             test_leve_abre_com_transicao,
         ):
             try:
