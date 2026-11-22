@@ -1,0 +1,70 @@
+@font-face {
+  font-family: 'Fraunces';
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/Fraunces-600.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Manrope';
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/Manrope-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Manrope';
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/Manrope-700.woff2') format('woff2');
+}
+
+:root {
+  --tinta: #10262e;
+  --ambar: #e3a02f;
+  --creme: #f7f1e5;
+  --linho: #ece3d0;
+  --cinza-azulado: #4a5e63;
+  --cinza-claro: #b9c7c6;
+  --borda-card: #d8ccb2;
+  --font-titulo: 'Fraunces', Georgia, serif;
+  --font-texto: 'Manrope', system-ui, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--creme);
+  color: var(--tinta);
+  font-family: var(--font-texto);
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.placeholder {
+  margin: 0;
+  padding: 48px 16px;
+  font-family: var(--font-titulo);
+  font-weight: 600;
+  font-size: 56px;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: var(--tinta);
+}
+
+@media (max-width: 699px) {
+  .placeholder {
+    font-size: 36px;
+  }
+}
