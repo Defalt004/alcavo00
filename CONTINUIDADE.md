@@ -6,7 +6,7 @@
 
 Construída e revisada localmente na branch `construcao`. **Não publicada.** Não publicar enquanto o card "Essencial" mostrar o espaço reservado "Em breve" (depende da reforma do site01, ver Pendências).
 
-Verificação final (22/11/2026): `node --test tests/` 56 de 56; `python -P tests-browser/run_all.py` todos passaram (342 verificações nos 7 arquivos), em 1440 e 390 px.
+Verificação final (22/11/2026): `node --test tests/` 61 de 61; `python -P tests-browser/run_all.py` todos passaram (371 verificações nos 8 arquivos), em 1440 e 390 px.
 
 Comandos: `npm run fresh` (compila e reinicia), `npm test`, `python -P tests-browser/run_all.py`, `npm run build`. Detalhes em `CLAUDE.md`.
 
