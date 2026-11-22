@@ -72,8 +72,38 @@ test('trackContact com IDs vazios não chama fbq nem gtag', () => {
   assert.equal(n, 0);
 });
 
-test('trackContact não lança se fbq ou gtag lançarem', () => {
-  const boom = () => { throw new Error('bloqueado'); };
-  globalThis.window = { fbq: boom, gtag: boom };
+test('trackContact: fbq lançando não impede o gtag', () => {
+  const gtag = [];
+  globalThis.window = {
+    fbq: () => { throw new Error('bloqueado'); },
+    gtag: (...a) => gtag.push(a),
+  };
   assert.doesNotThrow(() => trackContact('topo', cheio));
+  assert.equal(gtag.length, 1);
+});
+
+test('trackContact: gtag lançando não lança', () => {
+  globalThis.window = { fbq: () => {}, gtag: () => { throw new Error('bloqueado'); } };
+  assert.doesNotThrow(() => trackContact('topo', cheio));
+});
+
+test('tag do Google sem rótulo de conversão: gtag não é chamado, sem erro', () => {
+  let n = 0;
+  globalThis.window = { gtag: () => n++ };
+  assert.doesNotThrow(() => trackContact('topo', { ...vazio, googleTagId: 'G-ABC' }));
+  assert.equal(n, 0);
+});
+
+test('attachContactTracking: clique em âncora com data-contact chama trackContact', async () => {
+  const { attachContactTracking } = await import('../src/lib/track.js');
+  const fbq = [];
+  globalThis.window = { fbq: (...a) => fbq.push(a) };
+  let handler;
+  const doc = { addEventListener: (t, f) => { handler = f; }, removeEventListener: () => {} };
+  const off = attachContactTracking(doc, { ...vazio, metaPixelId: '1' });
+  const a = { getAttribute: (k) => (k === 'data-contact' ? 'rodape' : null) };
+  handler({ target: { closest: () => a }, defaultPrevented: false });
+  handler({ target: { closest: () => null } });
+  assert.deepEqual(fbq, [['track', 'Contact', { placement: 'rodape' }]]);
+  assert.equal(typeof off, 'function');
 });

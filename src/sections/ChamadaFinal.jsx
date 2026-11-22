@@ -13,7 +13,7 @@ export default function ChamadaFinal() {
         <p className="secao-rotulo final-rotulo" data-reveal>{chamadaFinal.rotulo}</p>
         <Titulo id="contato-titulo">{chamadaFinal.titulo}</Titulo>
         <p className="final-texto" data-reveal>{chamadaFinal.texto}</p>
-        <a className="btn btn-primario" href={contactHref(chamadaFinal.placement)} target="_blank" rel="noopener noreferrer">
+        <a className="btn btn-primario" href={contactHref(chamadaFinal.placement)} data-contact={chamadaFinal.placement} target="_blank" rel="noopener noreferrer">
           {chamadaFinal.botao}
           <Seta />
         </a>

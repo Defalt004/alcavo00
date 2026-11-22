@@ -12,6 +12,9 @@ export function buildCsp(cfg) {
     img.push('https://www.facebook.com');
     connect.push('https://www.facebook.com');
   }
+  // Atenção: o fluxo de conversão do Google Ads também precisa de googleadservices.com,
+  // www.google.com e doubleclick.net (script/img/connect) quando a tag do Google for ligada.
+  // Não foram adicionados agora porque a tag está desligada.
   if (on.google) {
     script.push('https://www.googletagmanager.com');
     img.push('https://www.googletagmanager.com', 'https://www.google-analytics.com');

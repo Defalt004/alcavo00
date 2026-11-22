@@ -10,7 +10,7 @@ export default function Footer() {
         <a className="rodape-logo" href="#topo" aria-label="Alcavo, voltar ao início">
           <Logo size={28} />
         </a>
-        <a className="rodape-whats" href={contactHref('rodape')} target="_blank" rel="noopener noreferrer">
+        <a className="rodape-whats" href={contactHref('rodape')} data-contact="rodape" target="_blank" rel="noopener noreferrer">
           WhatsApp (31) 99332-6939
           <span className="sr-only"> (abre em nova aba)</span>
         </a>

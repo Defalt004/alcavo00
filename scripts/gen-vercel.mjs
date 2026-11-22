@@ -1,5 +1,6 @@
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import path from 'node:path';
 import { buildCsp } from '../src/lib/csp.js';
 import { tracking } from '../src/config/tracking.js';
 
@@ -28,7 +29,7 @@ export function buildVercelConfig(cfg) {
   };
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
   const alvo = new URL('../vercel.json', import.meta.url);
   writeFileSync(alvo, JSON.stringify(buildVercelConfig(tracking), null, 2) + '\n');
   console.log('vercel.json gravado');

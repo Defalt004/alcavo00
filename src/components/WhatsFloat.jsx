@@ -56,6 +56,7 @@ export default function WhatsFloat() {
       ref={ref}
       className="whats-float"
       href={contactHref('flutuante')}
+      data-contact="flutuante"
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Falar no WhatsApp"

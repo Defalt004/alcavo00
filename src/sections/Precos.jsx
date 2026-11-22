@@ -64,6 +64,7 @@ export default function Precos() {
                 <a
                   className={`btn plano-cta ${p.destaque ? 'btn-primario' : 'btn-tinta'}`}
                   href={contactHref(p.placement)}
+                  data-contact={p.placement}
                   target="_blank"
                   rel="noopener noreferrer"
                 >

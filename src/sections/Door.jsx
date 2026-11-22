@@ -249,7 +249,7 @@ export default function Door({ tier = null, children }) {
                 <p className="door-rotulo">{hero.rotulo}</p>
                 <h1>{hero.titulo}</h1>
                 <p className="door-sub">{hero.subtitulo}</p>
-                <a className="btn btn-primario door-cta" href={contactHref(hero.placement)} target="_blank" rel="noopener noreferrer">
+                <a className="btn btn-primario door-cta" href={contactHref(hero.placement)} data-contact={hero.placement} target="_blank" rel="noopener noreferrer">
                   {hero.botao}
                   <Seta />
                 </a>
