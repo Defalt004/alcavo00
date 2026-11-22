@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>share</title>
+<style>
+  @font-face { font-family: 'Fraunces'; font-weight: 600; src: url('../public/fonts/Fraunces-600.woff2') format('woff2'); }
+  @font-face { font-family: 'Manrope'; font-weight: 400; src: url('../public/fonts/Manrope-400.woff2') format('woff2'); }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1200px; height: 630px; overflow: hidden; background: #10262E; }
+  .card { position: relative; width: 1200px; height: 630px; padding: 72px 80px; color: #F7F1E5; }
+  .mark { position: absolute; left: 80px; top: 72px; }
+  h1 { position: absolute; left: 80px; top: 200px; width: 1000px; font-family: 'Fraunces', serif; font-weight: 600; font-size: 76px; line-height: 1.08; letter-spacing: -0.02em; }
+  .rodape { position: absolute; left: 80px; right: 80px; bottom: 64px; display: flex; align-items: baseline; justify-content: space-between; }
+  .nome { font-family: 'Fraunces', serif; font-weight: 600; font-size: 40px; letter-spacing: -0.01em; color: #F7F1E5; }
+  .sub { font-family: 'Manrope', sans-serif; font-weight: 400; font-size: 28px; color: #B9C7C6; }
+  .linha { position: absolute; left: 80px; right: 80px; bottom: 132px; height: 2px; background: #E3A02F; opacity: .9; }
+</style>
+</head>
+<body>
+<div class="card">
+  <svg class="mark" width="72" height="72" viewBox="0 0 40 40" aria-hidden="true">
+    <path d="M5 38V19C5 10.7 11.7 4 20 4s15 6.7 15 15v19h-9V20a6 6 0 0 0-12 0v18z" fill="#E3A02F"/>
+    <circle cx="20" cy="31" r="3.2" fill="#F7F1E5"/>
+  </svg>
+  <h1>Seu negócio no ar, com cara de quem sabe o que faz.</h1>
+  <div class="linha"></div>
+  <div class="rodape"><span class="nome">alcavo</span><span class="sub">Sites para negócios locais</span></div>
+</div>
+</body>
+</html>
