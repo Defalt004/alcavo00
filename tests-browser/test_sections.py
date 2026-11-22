@@ -146,8 +146,8 @@ def test_precos(browser):
         check(f"botão {i}: nova aba segura", b.get_attribute("target") == "_blank" and "noopener" in (b.get_attribute("rel") or ""))
     # Exemplos: links para os demos; o site01 pendente fica sem link.
     esperados = [
-        [],
-        ["https://vespera-skin-lab.vercel.app/", "https://site03-confete.vercel.app/"],
+        ["https://vespera-skin-lab.vercel.app/"],
+        ["https://site03-confete.vercel.app/"],
         ["https://lustro-seven.vercel.app/"],
     ]
     for i in range(cards.count()):
@@ -165,6 +165,19 @@ def test_precos(browser):
             )
     if cards.count():
         check("Essencial lista o exemplo pendente", "Negócio local" in textos[0])
+        exs = cards.nth(0).locator("li.plano-exemplo")
+        check("Essencial: dois exemplos (Véspera e site01 pendente)", exs.count() == 2, str(exs.count()))
+        if exs.count() == 2:
+            check("Essencial: Véspera primeiro, com link", "Véspera Skin Lab" in exs.nth(0).text_content() and exs.nth(0).locator("a.plano-demo").count() == 1)
+            check("Essencial: pendente depois, sem link", exs.nth(1).locator("a").count() == 0)
+        check("Essencial: rótulo Exemplos", "Exemplos" in textos[0])
+        check("Profissional: um exemplo (Confete)", cards.nth(1).locator("li.plano-exemplo").count() == 1 and "Confete" in textos[1])
+        check("Profissional: sem Véspera nem agenda", "Véspera" not in textos[1] and "agenda" not in textos[1].lower())
+        rotulo = cards.nth(1).locator(".plano-exemplos .secao-rotulo").text_content().strip()
+        check("Profissional: rótulo Exemplo (singular)", rotulo == "Exemplo", rotulo)
+        check("Sob medida: um exemplo (LUSTRO)", cards.nth(2).locator("li.plano-exemplo").count() == 1)
+        alvo = cards.nth(0).locator("a.plano-demo").first.bounding_box()
+        check("Essencial: alvo do link com 44 px", alvo is not None and alvo["height"] >= 43.5, str(alvo))
     corpo = page.evaluate("() => document.body.innerText.toLowerCase()")
     for termo in ["manutenção", "mensalidade", "por mês", "/mês", "reajuste"]:
         check(f"sem '{termo}' na página", termo not in corpo)

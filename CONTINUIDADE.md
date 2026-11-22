@@ -4,7 +4,7 @@
 
 ## Estado atual
 
-Construída e revisada localmente na branch `construcao`. **Não publicada.** Não publicar enquanto o card "Essencial" mostrar o espaço reservado "Em breve" (depende da reforma do site01, ver Pendências).
+Construída e revisada localmente na branch `construcao`. **Não publicada.** Não publicar enquanto o card "Essencial" mostrar o espaço reservado "Em breve" (depende da reforma do site01, ver Pendências). O Essencial já tem um exemplo real no ar (Véspera Skin Lab), mas o espaço reservado do site01 continua e a reforma segue pendente.
 
 Verificação final (22/11/2026, depois da correção da transição): `node --test tests/` 64 de 64; `python -P tests-browser/run_all.py` todos passaram (395 verificações nos 9 arquivos), em 1440 e 390 px.
 
@@ -17,7 +17,7 @@ Comandos: `npm run fresh` (compila e reinicia), `npm test`, `python -P tests-bro
 - **Demonstrações:** LUSTRO, Véspera Skin Lab e Confete, mais um espaço "Em breve" (negócio local). Todas com o rótulo "Demonstração".
 - **O que um site bem feito muda:** quatro benefícios.
 - **Como funciona:** três passos (WhatsApp, criação e publicação, clientes quando quiser).
-- **Preços:** três faixas, Essencial, Profissional (selo "Recomendado") e Sob medida.
+- **Preços:** três faixas, Essencial, Profissional (selo "Recomendado") e Sob medida. Exemplos por faixa (decisão do Nicolas, 22/11/2026): Essencial = Véspera Skin Lab (demo no ar) e o espaço reservado do site01 (sem link); Profissional = Confete; Sob medida = LUSTRO. O item do Profissional passou a "Interações próprias, como o orçamento montável" (a agenda da Véspera agora pertence a um exemplo do Essencial). Os itens do Essencial seguem como estavam: o Nicolas decide o texto, pois a Véspera tem agenda simulada.
 - **Dúvidas comuns:** FAQ de cinco perguntas, funciona sem JavaScript.
 - **Chamada final e rodapé:** botão de WhatsApp, logo e telefone; sem redes sociais.
 - **Botão flutuante do WhatsApp:** aparece quando o botão do topo sai de cena e some em preços, chamada final e rodapé.

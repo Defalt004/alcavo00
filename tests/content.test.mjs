@@ -14,7 +14,10 @@ test('demos: três no ar e o site01 pendente', () => {
 test('exemplos dos planos apontam para ids de demos existentes', () => {
   const ids = demos.map(d => d.id);
   assert.deepEqual(ids, ['lustro', 'vespera', 'confete', 'site01']);
-  assert.deepEqual(planos.map(p => p.exemplos), [['site01'], ['vespera', 'confete'], ['lustro']]);
+  assert.deepEqual(planos.map(p => p.exemplos), [['vespera', 'site01'], ['confete'], ['lustro']]);
+  const profissional = planos.find(p => p.id === 'profissional');
+  assert.ok(!profissional.itens.some(i => /agenda/i.test(i)), 'Profissional não cita agenda');
+  assert.ok(profissional.itens.includes('Interações próprias, como o orçamento montável'));
   for (const p of planos) for (const e of p.exemplos) assert.ok(ids.includes(e), e);
 });
 test('FAQ com as respostas do Nicolas', () => {
