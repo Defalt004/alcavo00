@@ -1,7 +1,7 @@
 /*
  * Topo e porta. Sem data-tier (sem JavaScript) e em 'estatico' a porta já está aberta: o topo e as
  * demonstrações ficam um embaixo do outro, tudo visível. Em 'completo' e 'leve' o JavaScript
- * escreve --open, --radius, --hero-text e --inside (doorState) e o transform do arco.
+ * escreve --open, --radius, --hero-text, --inside e --rise (doorState) e o transform do arco.
  * Só transform e opacity animam, com uma exceção do controlador (R10): o border-radius do arco.
  */
 .door {
@@ -9,6 +9,7 @@
   --radius: 0;
   --hero-text: 1; /* padrão visível: sem JavaScript o H1 nunca some, mesmo fora da guarda de data-tier */
   --inside: 1;
+  --rise: 0;
   --gutter: clamp(16px, 5.5vw, 80px);
   position: relative;
 }
@@ -186,9 +187,11 @@
   z-index: 2;
   opacity: var(--inside);
 }
-/* completo: as demonstrações sobem por dentro da porta e assentam no fim da trava. */
+/* completo: a seção inteira fica fixa; as demonstrações ficam por cima do palco, no lugar, e sobem
+   os últimos 12vh (--rise) enquanto aparecem, até a trava soltar. */
 .door[data-tier='completo'] .door-inside {
   margin-top: -100vh;
+  transform: translate3d(0, calc(var(--rise) * 12vh), 0);
 }
 .door[data-hero-off] .door-hero,
 .door[data-hero-off] .site-header {

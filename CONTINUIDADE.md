@@ -6,13 +6,14 @@
 
 Construída e revisada localmente na branch `construcao`. **Não publicada.** Não publicar enquanto o card "Essencial" mostrar o espaço reservado "Em breve" (depende da reforma do site01, ver Pendências).
 
-Verificação final (22/11/2026): `node --test tests/` 61 de 61; `python -P tests-browser/run_all.py` todos passaram (371 verificações nos 8 arquivos), em 1440 e 390 px.
+Verificação final (22/11/2026, depois da correção da transição): `node --test tests/` 64 de 64; `python -P tests-browser/run_all.py` todos passaram (395 verificações nos 9 arquivos), em 1440 e 390 px.
 
 Comandos: `npm run fresh` (compila e reinicia), `npm test`, `python -P tests-browser/run_all.py`, `npm run build`. Detalhes em `CLAUDE.md`.
 
 ## O que foi construído
 
 - **Porta (hero):** palco fixo em Tinta com o arco âmbar do logo; ao rolar, o arco cresce e abre, revelando as demonstrações. Três níveis (completo, leve, estático) e estado puro do progresso em `src/lib/door.js`.
+  - Transição corrigida em 22/11/2026 (relato do Nicolas: faixa Creme vazia antes das demos, abertura rápida demais). No `completo` a trava passou de 150% para **240%** da altura da tela e fixa a **seção inteira** (palco + demonstrações por cima dele): as demos aparecem no lugar, dentro do vão, quando o arco ainda tem um fio de moldura (`inside` 0,59 a 0,75), sobem os últimos 12vh (`--rise`) até a trava soltar e a página segue rolando sem vão. `tests-browser/test_door_flow.py` varre a porta e 1,5 tela depois (1920x920, 1440x900, 1280x600, 390x844; completo e estático) e falha se houver faixa vazia maior que 35% da janela.
 - **Demonstrações:** LUSTRO, Véspera Skin Lab e Confete, mais um espaço "Em breve" (negócio local). Todas com o rótulo "Demonstração".
 - **O que um site bem feito muda:** quatro benefícios.
 - **Como funciona:** três passos (WhatsApp, criação e publicação, clientes quando quiser).

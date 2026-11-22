@@ -1,4 +1,5 @@
 """Topo e porta. Requer `npm run fresh`. Rodar: python -P tests-browser/test_door.py"""
+import math
 import os
 import sys
 
@@ -29,9 +30,8 @@ def door_state(p):
     """Cópia de src/lib/door.js, para conferir o que a página desenha."""
     t = min(1.0, max(0.0, p))
     ramp = lambda a, b: min(1.0, max(0.0, (t - a) / (b - a)))
-    x = ramp(0.15, 0.75)
-    ease = 4 * x ** 3 if x < 0.5 else 1 - ((-2 * x + 2) ** 3) / 2
-    return {"open": ease, "radius": 1 - ramp(0.45, 0.75), "heroText": 1 - ramp(0.05, 0.3), "inside": ramp(0.55, 0.85)}
+    ease = (1 - math.cos(math.pi * ramp(0.03, 0.8))) / 2
+    return {"open": ease, "radius": 1 - ramp(0.4, 0.8), "heroText": 1 - ramp(0.03, 0.24), "inside": ramp(0.59, 0.75)}
 
 
 def abrir(browser, largura, query="", **opcoes):

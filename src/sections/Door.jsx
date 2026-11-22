@@ -40,6 +40,7 @@ function painter(section, stage, arch) {
     section.style.setProperty('--radius', st.radius.toFixed(4));
     section.style.setProperty('--hero-text', st.heroText.toFixed(4));
     section.style.setProperty('--inside', st.inside.toFixed(4));
+    section.style.setProperty('--rise', st.rise.toFixed(4));
     section.dataset.doorProgress = p.toFixed(4);
     section.toggleAttribute('data-hero-off', st.heroText < 0.05);
     section.toggleAttribute('data-inside-off', st.inside < 0.05);
@@ -49,7 +50,7 @@ function painter(section, stage, arch) {
     way.style.transform = `scale(${t.wayX.toFixed(5)}, ${t.wayY.toFixed(5)})`;
   };
   const clear = () => {
-    ['--open', '--radius', '--hero-text', '--inside'].forEach((v) => section.style.removeProperty(v));
+    ['--open', '--radius', '--hero-text', '--inside', '--rise'].forEach((v) => section.style.removeProperty(v));
     section.removeAttribute('data-hero-off');
     section.removeAttribute('data-inside-off');
     section.dataset.doorProgress = '1';
@@ -59,7 +60,9 @@ function painter(section, stage, arch) {
   return { measure, paint, clear };
 }
 
-// completo: o palco fica fixo por 150% da altura da tela e a rolagem abre a porta.
+// completo: a seção inteira (palco e, por cima dele, as demonstrações) fica fixa por 240% da altura
+// da tela e a rolagem abre a porta. As demonstrações aparecem no lugar, dentro do vão, e a trava
+// solta com elas já na tela: a página segue rolando sem vão Creme.
 function setupCompleto({ section, stage, arch, inside, progress, hook }) {
   gsap.registerPlugin(ScrollTrigger);
   // O resize é tratado aqui embaixo (para guardar o progresso pelo layout antigo).
@@ -74,9 +77,9 @@ function setupCompleto({ section, stage, arch, inside, progress, hook }) {
     paint(p);
   };
   const trigger = ScrollTrigger.create({
-    trigger: stage,
+    trigger: section,
     start: 'top top',
-    end: '+=150%',
+    end: '+=240%',
     pin: true,
     scrub: true,
     onUpdate: draw,
