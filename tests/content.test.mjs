@@ -27,3 +27,9 @@ test('sem jargão proibido no texto', () => {
   const all = JSON.stringify({ hero, demos, potencial, passos, planos, faq, chamadaFinal });
   for (const w of ['funil', 'ROI', 'performance', 'lead']) assert.ok(!new RegExp(`\\b${w}\\b`, 'i').test(all), w);
 });
+
+test('FAQ usa a voz de "a gente", sem "eu ajudo"', () => {
+  const texto = faq.map(f => f.resposta).join(' ');
+  assert.ok(!/eu ajudo/i.test(texto));
+  assert.match(faq[0].resposta, /a gente ajuda/);
+});

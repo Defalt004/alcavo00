@@ -128,7 +128,7 @@ export const planos = [
 export const faq = [
   {
     pergunta: 'Preciso ter domínio e hospedagem?',
-    resposta: 'Sim. Eles ficam no seu nome, e eu ajudo você a contratar.',
+    resposta: 'Sim. Eles ficam no seu nome, e a gente ajuda você a contratar.',
   },
   {
     pergunta: 'Quanto tempo leva?',
