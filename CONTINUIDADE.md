@@ -4,16 +4,18 @@
 
 ## Estado atual
 
-Construída e revisada na branch `construcao`. A rodada final da transição da porta foi concluída em 22/11/2026. Publicada em [alcavo00.vercel.app](https://alcavo00.vercel.app/) com autorização de Nicolas. A versão completa inclui o espaço "Em breve" do site01 no Essencial. Véspera Skin Lab é a demonstração disponível nesse plano. A reforma do site01 segue como trabalho separado.
+Construída e revisada na branch `construcao`. A rodada final da transição da porta foi concluída em 22/11/2026. A URL de produção é [alcav.vercel.app](https://alcav.vercel.app/). O endereço antigo redireciona para ela. A versão completa inclui o espaço "Em breve" do site01 no Essencial. Véspera Skin Lab é a demonstração disponível nesse plano. A reforma do site01 segue como trabalho separado.
+
+**Acompanhamento.** O vault `D:\Cerebro Nicolas\Projetos\Site05` é a referência para o estado, as decisões, os resultados e as pendências. Este arquivo fica com o repasse técnico para quem abre o repositório. Use a skill `ler-cerebro` para atualizar o vault no projeto certo.
 
 ## Repasse do Codex para o Claude
 
 | Trabalho concluído | Referência | O que foi entregue |
 | --- | --- | --- |
 | Transição da porta e abertura local | `2ab06d9` | Corrige a desaceleração no fim da trava, o encaixe das demonstrações no arco e a faixa vazia do modo leve. Inclui `Abrir Site05.cmd` e os testes de regressão. |
-| GitHub e Vercel | `d1bdffd` em `origin/main` | [Repositório privado `Defalt004/alcavo00`](https://github.com/Defalt004/alcavo00), com o mesmo commit em produção na Vercel. `SITE_URL` está configurado para `https://alcavo00.vercel.app`. |
+| GitHub e Vercel | `d1bdffd` na primeira publicação, `0bf49cc` na correção do modo completo, `94e0ade` no domínio curto | [Repositório privado `Defalt004/alcavo00`](https://github.com/Defalt004/alcavo00), branch remota `main`. `SITE_URL` aponta para `https://alcav.vercel.app`. `scripts/gen-vercel.mjs` redireciona só o host `alcavo00.vercel.app` com HTTP 308. |
 
-**De onde retomar.** Use `construcao` nesta pasta e confira `git status --short --branch` e `git log -5 --oneline --decorate`. `origin/main` aponta para o lançamento. O `main` local ainda contém o planejamento inicial. Preserve alterações já existentes no índice, inclusive o `AGENTS.md` preparado separadamente. As etapas acima estão encerradas. Reabra uma delas diante de um pedido novo ou de uma regressão reproduzida.
+**De onde retomar.** Use `construcao` nesta pasta e confira `git status --short --branch` e `git log -5 --oneline --decorate`. Consulte `origin/main` e os deploys da Vercel para identificar o código publicado. O `main` local ainda contém o planejamento inicial. Preserve alterações já existentes no índice, inclusive o `AGENTS.md` preparado separadamente. As etapas acima estão encerradas. Reabra uma delas diante de um pedido novo ou de uma regressão reproduzida.
 
 **Por que a porta mudou.** A posição do título das demonstrações desacelerava antes de a seção voltar à rolagem normal. No modo leve, o arco cobria o palco antes de os cartões entrarem na janela. `src/lib/door.js` calcula a curva de subida, `src/lib/archZoom.js` encaixa os cartões no vão e `src/sections/Door.jsx` aplica o movimento. O modo leve alarga o vão com CSS e mantém os cartões visíveis na rolagem nativa.
 
@@ -93,16 +95,16 @@ Testes
 - Código e testes em `src/lib/{archZoom,door}.js`, `src/sections/Door.jsx`, `src/styles/door.css`, `tests/` e `tests-browser/`. Inicializador em `Abrir Site05.cmd`, `scripts/fresh.ps1` e `scripts/serve.mjs`.
 - No Node 22.23.5, o inicializador executou `npm run fresh`, gerou a exportação e a prévia respondeu HTTP 200 em `127.0.0.1:4180`. `npm test` passou com 72 testes. A suíte Playwright passou com 430 verificações em 9 arquivos, incluindo movimento reduzido e navegação sem JavaScript. Nas quatro dimensões medidas, a velocidade do título na soltura passou de cerca de 0,52 para 1 px por pixel de rolagem. Nos trechos de ¼ de tela com o arco quase aberto, a média mínima foi de 0,26. Capturas conferidas em 1440×900 e 390×844. Medição em celular físico segue a confirmar.
 - A revisão de segurança da exportação estática seguiu o procedimento local e as referências de [Mayk Brito](https://maykbrito.dev/blog/seguran-a-para-vibe-code-apps-guia-completo/), [OWASP ASVS](https://owasp.org/projects/asvs/) e [Next.js Pages Router](https://nextjs.org/docs/pages/guides/static-exports). O teste de produção da CSP passou com a medição desligada. O `npm audit --omit=dev` retornou zero alertas e a inspeção do `dist/` não encontrou arquivos internos ou padrões de credenciais pesquisados.
-- [Tarefa no Notion]((link interno do Notion removido)). Ao concluir a rodada da porta, a reforma do site01 ainda condicionava a publicação. Nicolas autorizou o lançamento da versão atual na etapa seguinte.
+- Registro no vault em `Projetos/Site05/Conversas/2026-11-22 Conclusão da transição da porta.md`. Ao concluir a rodada da porta, a reforma do site01 ainda condicionava a publicação. Nicolas autorizou o lançamento da versão atual na etapa seguinte.
 
 ## 22/11/2026 · Publicação em alcavo00
 
 - Nicolas autorizou publicar a versão completa do Site05 e deixar a reforma do site01 em separado. O código foi para o repositório privado [Defalt004/alcavo00](https://github.com/Defalt004/alcavo00) antes do deploy no projeto `alcavo00` da Vercel.
 - Alteração de `SITE_URL` e regeneração de `robots.txt` e `sitemap.xml` pelo build. Validado localmente com `npm run fresh` e 72 testes de lógica no Node 22.23.5.
-- A branch `main` do GitHub recebeu `d1bdffd`. A Vercel implantou esse commit em produção com Node 22.x e exportação estática para `dist`. HTTP 200 e Playwright em 1440×900 e 390×844 confirmaram a porta, as quatro demonstrações, links do WhatsApp, canonical, Open Graph, imagem de compartilhamento, sitemap, robots e cabeçalhos de segurança. A página carregou sem violações de CSP e `/.git/config` respondeu 404. [Tarefa de publicação]((link interno do Notion removido)).
+- A branch `main` do GitHub recebeu `d1bdffd`. A Vercel implantou esse commit em produção com Node 22.x e exportação estática para `dist`. HTTP 200 e Playwright em 1440×900 e 390×844 confirmaram a porta, as quatro demonstrações, links do WhatsApp, canonical, Open Graph, imagem de compartilhamento, sitemap, robots e cabeçalhos de segurança. A página carregou sem violações de CSP e `/.git/config` respondeu 404. Registro no vault em `Projetos/Site05/Conversas/2026-11-22 Publicação do alcavo00.md`.
 
 ## 22/11/2026 · Modo completo por padrão em desktop e celular
 
 - A primeira validação em produção usou a URL de teste com o modo completo forçado. No endereço normal, o seletor anterior podia escolher o modo leve quando o navegador informava até 4 núcleos ou 4 GB. O Brave retornou valores diferentes em contextos independentes de teste, e a seleção antiga foi reproduzida com os sinais de 4 núcleos e 4 GB.
 - Nicolas pediu a correção global após ver o comportamento também no celular. A geometria e o ritmo da animação completa continuam iguais ao teste anterior. `tests-browser/test_motion.py` agora abre o endereço normal, força apenas os sinais de hardware e verifica a animação durante a rolagem em desktop e celular, além do modo estático quando a preferência de movimento reduzido está ativa.
-- GitHub e Vercel confirmaram o commit `0bf49cc` em produção. Passaram 70 testes de lógica e 436 verificações de navegador. A URL pública sem `?tier=` respondeu HTTP 200 e, no Brave, a abertura avançou com a rolagem em 1440 e 390 px emulados. Com movimento reduzido, as duas dimensões usaram o modo estático. [Tarefa no Notion]((link interno do Notion removido)).
+- GitHub e Vercel confirmaram o commit `0bf49cc` em produção. Passaram 70 testes de lógica e 436 verificações de navegador. A URL pública sem `?tier=` respondeu HTTP 200 e, no Brave, a abertura avançou com a rolagem em 1440 e 390 px emulados. Com movimento reduzido, as duas dimensões usaram o modo estático. Registro no vault em `Projetos/Site05/Conversas/2026-11-22 Animação completa na URL pública.md`.
