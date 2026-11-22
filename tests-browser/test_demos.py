@@ -61,7 +61,8 @@ def test_imagens_carregam_e_sem_rolagem_horizontal(browser):
         page.locator("#demonstracoes").scroll_into_view_if_needed()
         page.evaluate("() => document.querySelectorAll('#demonstracoes img').forEach((i) => { i.loading = 'eager'; })")
         page.wait_for_function("() => [...document.querySelectorAll('#demonstracoes img')].every((i) => i.complete && i.naturalWidth > 0)")
-        check(f"{largura}px: 4 imagens carregadas", True)
+        imgs = page.evaluate("() => [...document.querySelectorAll('#demonstracoes img')].map((i) => i.naturalWidth)")
+        check(f"{largura}px: 4 imagens carregadas", len(imgs) == 4 and all(w > 0 for w in imgs), str(imgs))
         check(f"{largura}px: sem rolagem horizontal", page.evaluate("() => document.documentElement.scrollWidth <= innerWidth"))
         colunas = page.evaluate(
             "() => new Set([...document.querySelectorAll('#demonstracoes article.demo')].map((a) => Math.round(a.getBoundingClientRect().left))).size"

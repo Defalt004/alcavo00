@@ -1,12 +1,13 @@
 """Seções de conteúdo, preços, dúvidas, rodapé e WhatsApp flutuante.
 Requer `npm run fresh`. Rodar: python -P tests-browser/test_sections.py"""
 import os
+import re
 import sys
 from urllib.parse import unquote
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # -P não inclui a pasta do script
 from playwright.sync_api import sync_playwright
-from helpers import ARGS, check, finish, page_at
+from helpers import ARGS, BASE, check, finish, page_at
 
 TINTA = "rgb(16, 38, 46)"
 CREME = "rgb(247, 241, 229)"
@@ -247,10 +248,17 @@ def test_faq_teclado_e_foco(browser):
     check("Enter abre a pergunta", page.locator("#duvidas details").first.evaluate("(d) => d.open"))
     page.keyboard.press("Enter")
     check("Enter fecha a pergunta", not page.locator("#duvidas details").first.evaluate("(d) => d.open"))
-    # Task 7: o título revela por linha sem reescrever o texto (o React é dono dos nós).
-    titulo = " ".join(page.locator("#duvidas h2").text_content().split())
-    check("h2 de Dúvidas com o texto intacto", titulo == "Dúvidas comuns", titulo)
     context.close()
+    # As máscaras dos títulos vêm do HTML do servidor (React), não de JavaScript: sem JS elas já existem.
+    sem_js = browser.new_context(java_script_enabled=False)
+    pg = sem_js.new_page()
+    pg.goto(BASE, wait_until="load")
+    html = pg.content()
+    sem_js.close()
+    h2s = re.findall(r"<h2\b.*?</h2>", html, re.S)
+    check("sem JavaScript: todo h2 já traz máscaras .rv-w do servidor", len(h2s) >= 5 and all('class="rv-w"' in h for h in h2s), str(len(h2s)))
+    duvidas = [h for h in h2s if "Dúvidas" in h]
+    check("sem JavaScript: h2 de Dúvidas vem com máscaras", len(duvidas) == 1 and "rv-w" in duvidas[0])
 
 
 def test_rodape_sem_redes(browser):
