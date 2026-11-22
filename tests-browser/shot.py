@@ -1,8 +1,11 @@
 """Captura de apoio: python -P tests-browser/shot.py <saida.png> [largura] [altura] [rolagem_px] [query] [porta]
-`porta` (0 a 1) leva a rolagem a esse progresso da porta pelo gancho window.__door (precisa de ?tier=)."""
+`porta` (0 a 1) leva a rolagem a esse progresso da porta pelo gancho window.__door (precisa de ?tier=).
+`--full` em qualquer posição captura a página inteira (depois da rolagem e da porta)."""
 import sys
 from playwright.sync_api import sync_playwright
 
+full = "--full" in sys.argv
+sys.argv = [a for a in sys.argv if a != "--full"]
 out = sys.argv[1]
 width = int(sys.argv[2]) if len(sys.argv) > 2 else 1440
 height = int(sys.argv[3]) if len(sys.argv) > 3 else 900
@@ -32,7 +35,7 @@ with sync_playwright() as p:
         page.evaluate("(p) => window.__door.goto(p)", door)
         page.wait_for_function("(p) => Math.abs(window.__door.progress - p) < 0.01", arg=door)
         page.wait_for_function("() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true))))")
-    page.screenshot(path=out)
+    page.screenshot(path=out, full_page=full)
     for line in logs:
         print(line)
     browser.close()
