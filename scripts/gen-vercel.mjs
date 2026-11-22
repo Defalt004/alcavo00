@@ -6,6 +6,7 @@ import { tracking } from '../src/config/tracking.js';
 import { SITE_URL } from '../src/config/site.js';
 
 const imutavel = 'public, max-age=31536000, immutable';
+const dominioAnterior = [{ type: 'host', value: 'alcavo00\\.vercel\\.app' }];
 
 export function buildVercelConfig(cfg) {
   return {
@@ -14,8 +15,14 @@ export function buildVercelConfig(cfg) {
     outputDirectory: 'dist',
     redirects: [
       {
+        source: '/',
+        has: dominioAnterior,
+        destination: `${SITE_URL}/`,
+        permanent: true,
+      },
+      {
         source: '/:path*',
-        has: [{ type: 'host', value: 'alcavo00\\.vercel\\.app' }],
+        has: dominioAnterior,
         destination: `${SITE_URL}/:path*`,
         permanent: true,
       },
