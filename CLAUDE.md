@@ -1,6 +1,15 @@
 # Site05: landing da Alcavo
 
-Responda em português do Brasil. Antes de mexer, leia `CONTINUIDADE.md` (estado, decisões e pendências).
+Responda em português do Brasil. Use o estado atual em `CONTINUIDADE.md` para retomar o projeto. O spec, o plano e os relatórios de `.superpowers/` registram etapas anteriores.
+
+## Ponto de retomada
+
+- A correção da porta já foi concluída em `2ab06d9`. Produção verificada em [alcavo00.vercel.app](https://alcavo00.vercel.app/) no commit `d1bdffd` de `origin/main`.
+- Nesta pasta, a linha de trabalho é `construcao`. Confira `git status --short --branch` e `git log -5 --oneline --decorate` antes de editar. O `main` local ainda aponta para o planejamento inicial.
+- A publicação incluiu o espaço **Em breve** do site01 por decisão do Nicolas. A próxima mudança nessa demonstração começa quando houver uma URL própria para o site01 reformado. Trate a reforma como projeto separado.
+- Para testar no Windows, abra `Abrir Site05.cmd`. Qualquer novo push ou deploy exige um pedido do Nicolas para essa publicação.
+
+@CONTINUIDADE.md
 
 ## O que é
 

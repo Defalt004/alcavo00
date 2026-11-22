@@ -4,9 +4,24 @@
 
 ## Estado atual
 
-Construída e revisada na branch `construcao`. A rodada final da transição da porta foi concluída em 22/11/2026. Nicolas autorizou a publicação em `alcavo00.vercel.app` com a versão completa, incluindo o espaço "Em breve" do site01 no Essencial. Véspera Skin Lab é a demonstração disponível nesse plano. A reforma do site01 segue como trabalho separado.
+Construída e revisada na branch `construcao`. A rodada final da transição da porta foi concluída em 22/11/2026. Publicada em [alcavo00.vercel.app](https://alcavo00.vercel.app/) com autorização de Nicolas. A versão completa inclui o espaço "Em breve" do site01 no Essencial. Véspera Skin Lab é a demonstração disponível nesse plano. A reforma do site01 segue como trabalho separado.
 
-Na primeira correção da transição, registrada em `75fc31d`, passaram 64 testes de lógica e 395 verificações de navegador. A rodada final está detalhada no fim deste arquivo.
+## Repasse do Codex para o Claude
+
+| Trabalho concluído | Referência | O que foi entregue |
+| --- | --- | --- |
+| Transição da porta e abertura local | `2ab06d9` | Corrige a desaceleração no fim da trava, o encaixe das demonstrações no arco e a faixa vazia do modo leve. Inclui `Abrir Site05.cmd` e os testes de regressão. |
+| GitHub e Vercel | `d1bdffd` em `origin/main` | [Repositório privado `Defalt004/alcavo00`](https://github.com/Defalt004/alcavo00), com o mesmo commit em produção na Vercel. `SITE_URL` está configurado para `https://alcavo00.vercel.app`. |
+
+**De onde retomar.** Use `construcao` nesta pasta e confira `git status --short --branch` e `git log -5 --oneline --decorate`. `origin/main` aponta para o lançamento. O `main` local ainda contém o planejamento inicial. Preserve alterações já existentes no índice, inclusive o `AGENTS.md` preparado separadamente. As etapas acima estão encerradas. Reabra uma delas diante de um pedido novo ou de uma regressão reproduzida.
+
+**Por que a porta mudou.** A posição do título das demonstrações desacelerava antes de a seção voltar à rolagem normal. No modo leve, o arco cobria o palco antes de os cartões entrarem na janela. `src/lib/door.js` calcula a curva de subida, `src/lib/archZoom.js` encaixa os cartões no vão e `src/sections/Door.jsx` aplica o movimento. O modo leve alarga o vão com CSS e mantém os cartões visíveis na rolagem nativa.
+
+**Próxima pendência de portfólio.** Quando o site01 reformado tiver uma URL própria, faça a captura da nova demonstração e atualize o item `id: 'site01'` em `src/content.js` e sua imagem em `public/demos/`. O Essencial inclui Véspera e o espaço do site01, o Profissional inclui Confete e o Sob medida inclui LUSTRO. Revise `tests-browser/test_demos.py` e `tests-browser/test_sections.py` conforme a mudança, pois hoje esses testes verificam o espaço reservado. A decisão de publicar a versão atual está registrada abaixo e é posterior ao bloqueio descrito na seção 11 do spec original.
+
+**Verificações já feitas.** A correção teve 72 testes de lógica e 430 verificações Playwright. Depois do ajuste de URL, os 72 testes locais passaram de novo com Node 22.23.5. Em produção, a validação em 1440×900 e 390×844 emulados conferiu HTTP 200, porta, demonstrações, WhatsApp, SEO e CSP. Veja os registros datados ao fim deste arquivo.
+
+**Em alterações futuras.** Use `npm run fresh` antes dos testes de navegador, porque ele recompila e reinicia a prévia. Para mexer na porta, rode primeiro `python -P tests-browser/test_door_flow.py`, depois a suíte completa. Na Vercel, mantenha Node 22.x, Framework Preset **Other** (`framework: null`), `npm run build` e saída `dist`. O preset Next.js espera arquivos de uma implantação com servidor. Gere `vercel.json`, `robots.txt` e `sitemap.xml` pelo build. Push e deploy exigem pedido explícito do Nicolas.
 
 Abertura no Windows: dois cliques em `Abrir Site05.cmd`. Ele recompila e abre a prévia local. Feche a janela do inicializador para encerrar. Para desenvolvimento, use `npm run fresh`, `npm test`, `python -P tests-browser/run_all.py` e `npm run build`.
 
@@ -41,16 +56,15 @@ Abertura no Windows: dois cliques em `Abrir Site05.cmd`. Ele recompila e abre a 
 ## Pendências
 
 1. **Reforma do site01 como negócio local fictício** (projeto separado): substituir o espaço "Em breve" pelo novo exemplo quando estiver disponível.
-2. **Publicação:** endereço escolhido `https://alcavo00.vercel.app`. O `SITE_URL` em `src/config/site.js` alimenta canonical, `og:url`, `robots.txt` e `sitemap.xml`. Conferir o estado público e a validação na ficha do Site05 no Notion. Novos pushes e deploys dependem de pedido do Nicolas.
-3. Link do Instagram no rodapé, quando existir.
-4. IDs do Pixel da Meta e da tag do Google (e a nota de CSP acima).
-5. Cadastro no Google Search Console (somente o Nicolas).
-6. Confirmar preços e prazo.
+2. Link do Instagram no rodapé, quando existir.
+3. IDs do Pixel da Meta e da tag do Google (e a nota de CSP acima).
+4. Cadastro no Google Search Console (somente o Nicolas).
+5. Confirmar preços e prazo.
 
 ## Itens abertos conhecidos (menores, não corrigidos)
 
 Publicação e medição
-- Ao ligar a tag do Google, liberar `googleadservices.com`, `www.google.com` e `doubleclick.net` na CSP (`src/lib/csp.js`) e acrescentar testes: ID da tag sem rótulo de conversão não chama `gtag`; `fbq` que lança erro não impede o `gtag`.
+- Ao ligar a tag do Google, revisar as origens de conversão na CSP de `src/lib/csp.js` e testar com a configuração ativa. `tests/track.test.mjs` já cobre a ausência de rótulo de conversão e a execução de `gtag` quando `fbq` lança erro.
 - O card Essencial mantém o espaço "Em breve" da futura demonstração do site01, conforme autorização de publicação de 22/11/2026.
 - A CSP de produção (`vercel.json`, gerada por `src/lib/csp.js`; hoje `script-src 'self'`, sem `unsafe-inline` com a medição desligada) difere da CSP do servidor local (`scripts/serve.mjs`, que usa hashes e `wasm-unsafe-eval`). `tests-browser/test_csp.py` carrega a página com a política real de produção e confere que não há violações; ao ligar a medição, rodar de novo.
 - Clique do meio (`auxclick`) nos links de WhatsApp não é medido (decisão de produto).
@@ -79,7 +93,8 @@ Testes
 - A revisão de segurança da exportação estática seguiu o procedimento local e as referências de [Mayk Brito](https://maykbrito.dev/blog/seguran-a-para-vibe-code-apps-guia-completo/), [OWASP ASVS](https://owasp.org/projects/asvs/) e [Next.js Pages Router](https://nextjs.org/docs/pages/guides/static-exports). O teste de produção da CSP passou com a medição desligada. O `npm audit --omit=dev` retornou zero alertas e a inspeção do `dist/` não encontrou arquivos internos ou padrões de credenciais pesquisados.
 - [Tarefa no Notion]((link interno do Notion removido)). Ao concluir a rodada da porta, a reforma do site01 ainda condicionava a publicação. Nicolas autorizou o lançamento da versão atual na etapa seguinte.
 
-## 22/11/2026 · Autorização de publicação
+## 22/11/2026 · Publicação em alcavo00
 
-- Publicar a versão completa do Site05, com a reforma do site01 em separado. O código vai para o repositório privado [Defalt004/alcavo00](https://github.com/Defalt004/alcavo00). O projeto de implantação é `alcavo00` na Vercel.
+- Nicolas autorizou publicar a versão completa do Site05 e deixar a reforma do site01 em separado. O código foi para o repositório privado [Defalt004/alcavo00](https://github.com/Defalt004/alcavo00) antes do deploy no projeto `alcavo00` da Vercel.
 - Alteração de `SITE_URL` e regeneração de `robots.txt` e `sitemap.xml` pelo build. Validado localmente com `npm run fresh` e 72 testes de lógica no Node 22.23.5.
+- A branch `main` do GitHub recebeu `d1bdffd`. A Vercel implantou esse commit em produção com Node 22.x e exportação estática para `dist`. HTTP 200 e Playwright em 1440×900 e 390×844 confirmaram a porta, as quatro demonstrações, links do WhatsApp, canonical, Open Graph, imagem de compartilhamento, sitemap, robots e cabeçalhos de segurança. A página carregou sem violações de CSP e `/.git/config` respondeu 404. [Tarefa de publicação]((link interno do Notion removido)).
