@@ -15,3 +15,9 @@ test('mensagens de preço citam a faixa', () => {
   assert.match(decodeURIComponent(contactHref('preco-sob-medida')), /Sob medida/);
 });
 test('placement desconhecido lança erro', () => { assert.throws(() => contactHref('x')); });
+
+import { formatPhoneBR } from '../src/lib/whatsapp.js';
+test('formatPhoneBR formata celular brasileiro com DDI', () => {
+  assert.equal(formatPhoneBR('5531993326939'), '(31) 99332-6939');
+  assert.equal(formatPhoneBR('+55 (31) 99332-6939'), '(31) 99332-6939');
+});

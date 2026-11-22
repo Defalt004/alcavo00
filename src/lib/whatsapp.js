@@ -33,3 +33,11 @@ export function contactHref(placement) {
   }
   return whatsappUrl(WHATSAPP_NUMBER, MENSAGENS[placement]);
 }
+
+// "5531993326939" -> "(31) 99332-6939" (celular com 9 dígitos; fixo com 8 também funciona).
+export function formatPhoneBR(number) {
+  let d = String(number).replace(/\D/g, '');
+  if (d.length > 11 && d.startsWith('55')) d = d.slice(2);
+  const m = /^(\d{2})(\d{4,5})(\d{4})$/.exec(d);
+  return m ? `(${m[1]}) ${m[2]}-${m[3]}` : d;
+}

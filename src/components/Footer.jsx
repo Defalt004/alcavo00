@@ -1,5 +1,6 @@
 import Logo from './Logo';
-import { contactHref } from '../lib/whatsapp';
+import { contactHref, formatPhoneBR } from '../lib/whatsapp';
+import { WHATSAPP_NUMBER } from '../config/site';
 
 // Rodapé (Tinta): logo, WhatsApp e o ano. Sem redes sociais até o Nicolas informar.
 export default function Footer() {
@@ -11,7 +12,7 @@ export default function Footer() {
           <Logo size={28} />
         </a>
         <a className="rodape-whats" href={contactHref('rodape')} data-contact="rodape" target="_blank" rel="noopener noreferrer">
-          WhatsApp (31) 99332-6939
+          WhatsApp {formatPhoneBR(WHATSAPP_NUMBER)}
           <span className="sr-only"> (abre em nova aba)</span>
         </a>
         <p className="rodape-ano">
