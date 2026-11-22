@@ -1,0 +1,29 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { hero, demos, potencial, passos, planos, faq, chamadaFinal } from '../src/content.js';
+
+test('três planos com os valores do spec', () => {
+  assert.deepEqual(planos.map(p => [p.id, p.preco, p.destaque]),
+    [['essencial', 1490, false], ['profissional', 2990, true], ['sob-medida', 6990, false]]);
+});
+test('demos: três no ar e o site01 pendente', () => {
+  assert.deepEqual(demos.filter(d => !d.pendente).map(d => d.url), [
+    'https://lustro-seven.vercel.app/', 'https://vespera-skin-lab.vercel.app/', 'https://site03-confete.vercel.app/']);
+  assert.equal(demos.find(d => d.pendente).url, null);
+});
+test('exemplos dos planos apontam para ids de demos existentes', () => {
+  const ids = demos.map(d => d.id);
+  assert.deepEqual(ids, ['lustro', 'vespera', 'confete', 'site01']);
+  assert.deepEqual(planos.map(p => p.exemplos), [['site01'], ['vespera', 'confete'], ['lustro']]);
+  for (const p of planos) for (const e of p.exemplos) assert.ok(ids.includes(e), e);
+});
+test('FAQ com as respostas do Nicolas', () => {
+  assert.equal(faq.length, 5);
+  assert.match(faq.find(f => /Quanto tempo/.test(f.pergunta)).resposta, /2 a 4 dias/);
+  assert.match(faq.find(f => /fotos/.test(f.pergunta)).resposta, /ilustrativas/);
+});
+test('três passos', () => { assert.equal(passos.length, 3); });
+test('sem jargão proibido no texto', () => {
+  const all = JSON.stringify({ hero, demos, potencial, passos, planos, faq, chamadaFinal });
+  for (const w of ['funil', 'ROI', 'performance', 'lead']) assert.ok(!new RegExp(`\\b${w}\\b`, 'i').test(all), w);
+});
