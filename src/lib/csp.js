@@ -3,7 +3,9 @@ import { trackingEnabled } from './track.js';
 // Política de produção. Domínios de medição só entram com o ID preenchido.
 export function buildCsp(cfg) {
   const on = trackingEnabled(cfg);
-  const script = ["'self'", "'unsafe-inline'"];
+  // Os scripts inline executáveis só existem quando a medição está ligada (_document); sem ela, só 'self'.
+  const script = ["'self'"];
+  if (on.meta || on.google) script.push("'unsafe-inline'");
   const img = ["'self'", 'data:'];
   const connect = ["'self'"];
 

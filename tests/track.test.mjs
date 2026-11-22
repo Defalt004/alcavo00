@@ -35,6 +35,15 @@ test('buildCsp só com Google', () => {
   assert.ok(!csp.includes('facebook'));
 });
 
+const scriptSrc = (csp) => /script-src ([^;]*)/.exec(csp)[1];
+
+test("buildCsp: 'unsafe-inline' em script-src só com medição ligada", () => {
+  assert.ok(!scriptSrc(buildCsp(vazio)).includes('unsafe-inline'));
+  assert.ok(scriptSrc(buildCsp({ ...vazio, metaPixelId: '1' })).includes("'unsafe-inline'"));
+  assert.ok(scriptSrc(buildCsp({ ...vazio, googleTagId: 'G-A' })).includes("'unsafe-inline'"));
+  assert.ok(buildCsp(vazio).includes("style-src 'self' 'unsafe-inline'"));
+});
+
 test('buildCsp nunca tem unsafe-eval e sempre bloqueia frames', () => {
   for (const cfg of [vazio, cheio]) {
     const csp = buildCsp(cfg);
