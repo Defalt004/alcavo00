@@ -1,7 +1,9 @@
 """Topo e porta. Requer `npm run fresh`. Rodar: python -P tests-browser/test_door.py"""
-import math
+import json
 import os
+import subprocess
 import sys
+from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # -P não inclui a pasta do script
 from playwright.sync_api import sync_playwright
@@ -27,11 +29,11 @@ NA_TELA = """(sel) => {
 
 
 def door_state(p):
-    """Cópia de src/lib/door.js, para conferir o que a página desenha."""
-    t = min(1.0, max(0.0, p))
-    ramp = lambda a, b: min(1.0, max(0.0, (t - a) / (b - a)))
-    ease = (1 - math.cos(math.pi * ramp(0.03, 0.8))) / 2
-    return {"open": ease, "radius": 1 - ramp(0.4, 0.8), "heroText": 1 - ramp(0.03, 0.24), "inside": ramp(0.59, 0.75)}
+    """Compara o desenho no navegador com a função que embasa os testes de lógica."""
+    js = "import { doorState } from './src/lib/door.js'; console.log(JSON.stringify(doorState(process.argv[1])));"
+    return json.loads(subprocess.check_output(
+        ["node", "--input-type=module", "-e", js, str(p)], cwd=Path(__file__).resolve().parents[1], text=True,
+    ))
 
 
 def abrir(browser, largura, query="", **opcoes):
@@ -67,10 +69,12 @@ def consistente(page, nome):
     dentro = page.evaluate(OPACIDADE, "#demonstracoes")
     vars_css = page.evaluate(
         """() => { const s = getComputedStyle(document.querySelector('#topo'));
-                   return ['--open', '--radius', '--hero-text', '--inside'].map((v) => parseFloat(s.getPropertyValue(v))); }"""
+                   return ['--open', '--radius', '--hero-text', '--inside', '--rise'].map((v) => parseFloat(s.getPropertyValue(v))); }"""
     )
     esperado = door_state(p)
-    bate = all(abs(a - b) < 0.01 for a, b in zip(vars_css, [esperado["open"], esperado["radius"], esperado["heroText"], esperado["inside"]]))
+    bate = all(abs(a - esperado[chave]) < 0.01 for a, chave in zip(
+        vars_css, ("open", "radius", "heroText", "inside", "rise"), strict=True,
+    ))
     check(f"{nome}: variáveis = doorState({p:.3f})", bate, f"css={vars_css} esperado={esperado}")
     if h1 > 0.05:
         check(f"{nome}: com o H1 visível, demonstrações apagadas", dentro < 0.05, f"h1={h1:.2f} dentro={dentro:.2f}")
@@ -273,13 +277,20 @@ def test_leve_abre_com_transicao(browser):
     page.wait_for_function("() => document.querySelector('#topo').dataset.tier === 'leve'")
     check("leve: sem .pin-spacer", page.locator(".pin-spacer").count() == 0)
     check("leve: começa fechada", progresso(page) == 0)
-    page.evaluate("() => window.scrollTo(0, innerHeight * 0.5)")
+    check("leve: demonstrações visíveis desde o início", page.evaluate(OPACIDADE, "#demonstracoes") > 0.95)
+    vao = "() => document.querySelector('.door-way').getBoundingClientRect().width"
+    fechado = page.evaluate(vao)
+    page.evaluate("() => window.scrollTo(0, innerHeight * 0.2)")
     page.wait_for_function("() => window.__door.progress === 1")
-    page.wait_for_function(f"() => ({OPACIDADE})('#demonstracoes') > 0.95")
-    check("leve: passou de 40%, a porta abre e as demonstrações aparecem", True)
+    page.wait_for_function(f"(w) => ({vao})() > w * 1.5", arg=fechado)
+    check("leve: abertura alarga o vão, com transição CSS", page.locator(".door-way").evaluate(
+        "(el) => getComputedStyle(el).transitionDuration !== '0s'"))
+    page.reload(wait_until="load")
+    page.wait_for_function("() => window.__door?.progress === 1")
+    check("leve: recarregar preserva rolagem e conteúdo", page.evaluate(OPACIDADE, "#demonstracoes") > 0.95)
     page.evaluate("() => window.scrollTo(0, 0)")
     page.wait_for_function("() => window.__door.progress === 0")
-    page.wait_for_function(f"() => ({OPACIDADE})('#topo h1') > 0.95")
+    page.wait_for_function(f"(w) => ({vao})() < w + 1", arg=fechado)
     check("leve: voltar ao topo fecha a porta", True)
     check("leve: sem pageerror", not errors, str(errors))
     context.close()

@@ -5,6 +5,11 @@ Next.js (exportação estática), GSAP e Lenis. Ainda não publicada.
 
 ## Rodar
 
+No Windows, dê dois cliques em `Abrir Site05.cmd`. O arquivo prepara o site e abre a prévia no navegador.
+Feche a janela do inicializador para encerrar a prévia.
+
+Para trabalhar com o servidor de testes na porta 4180:
+
     npm install
     npm run fresh      # compila e sobe em http://127.0.0.1:4180
 

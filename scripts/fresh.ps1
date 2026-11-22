@@ -1,4 +1,6 @@
-# Mata o servidor da porta 4180, recompila e sobe o servidor em segundo plano.
+# Recompila e reinicia a prévia da porta 4180. No modo interativo, abre o navegador e mantém o servidor no console.
+param([switch]$Interativo)
+
 $ErrorActionPreference = 'Stop'
 $porta = 4180
 $raiz = Split-Path -Parent $PSScriptRoot
@@ -7,8 +9,15 @@ Set-Location $raiz
 Get-NetTCPConnection -LocalPort $porta -State Listen -ErrorAction SilentlyContinue |
   ForEach-Object { Stop-Process -Id $_.OwningProcess -Force -ErrorAction SilentlyContinue }
 
-npm run build
+npm.cmd run build
 if ($LASTEXITCODE -ne 0) { throw 'Build falhou.' }
+
+$env:ALCAVO_HOST = '127.0.0.1'
+$env:ALCAVO_PORT = [string]$porta
+if ($Interativo) {
+  node.exe scripts/serve.mjs --open
+  exit $LASTEXITCODE
+}
 
 Start-Process -FilePath node -ArgumentList 'scripts/serve.mjs' -WorkingDirectory $raiz -WindowStyle Hidden
 

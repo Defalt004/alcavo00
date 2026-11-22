@@ -1,3 +1,4 @@
+import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { createReadStream } from 'node:fs';
 import { readFile, readdir, stat } from 'node:fs/promises';
@@ -105,4 +106,12 @@ const server = createServer((request, response) => {
 
 const port = Number(process.env.ALCAVO_PORT ?? process.env.PORT ?? 4180);
 const host = process.env.ALCAVO_HOST ?? '127.0.0.1';
-server.listen(port, host, () => console.log('Alcavo disponível em http://' + host + ':' + server.address().port));
+server.listen(port, host, () => {
+  const url = `http://${host}:${server.address().port}`;
+  console.log(`Alcavo disponível em ${url}`);
+  if (process.platform === 'win32' && process.argv.includes('--open')) {
+    execFile('rundll32.exe', ['url.dll,FileProtocolHandler', url], { windowsHide: true }, (error) => {
+      if (error) console.error(`Não foi possível abrir o navegador. Abra ${url} manualmente.`);
+    });
+  }
+});

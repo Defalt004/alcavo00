@@ -20,7 +20,7 @@ ARCO_CONTA_ATE = 0.9
 # Maior faixa vertical vazia dentro da janela. Conteúdo: texto, botões, imagens e cards com
 # opacidade efetiva de pelo menos 0,3, cortados pela janela. Entradas [data-reveal] contam como
 # visíveis (elas aparecem ao entrar na tela; a varredura salta direto para cada posição). No
-# estático o arco conta como imagem do topo.
+# estático o arco conta como imagem. No leve o palco conta enquanto o vão não vira uma tela Creme.
 VAO = """(arcoLimite) => {
   const vh = innerHeight;
   const vw = innerWidth;
@@ -46,10 +46,12 @@ VAO = """(arcoLimite) => {
     somar(el.getBoundingClientRect());
   }
   const topo = document.querySelector('#topo');
-  const animado = topo.dataset.tier === 'completo' || topo.dataset.tier === 'leve';
+  const tier = topo.dataset.tier;
   const aberto = parseFloat(getComputedStyle(topo).getPropertyValue('--open'));
-  if (!animado) somar(document.querySelector('.door-arch').getBoundingClientRect());
-  else if (aberto < arcoLimite) somar(document.querySelector('.door-stage').getBoundingClientRect());
+  const stage = document.querySelector('.door-stage').getBoundingClientRect();
+  const way = document.querySelector('.door-way').getBoundingClientRect();
+  if (tier === 'estatico') somar(document.querySelector('.door-arch').getBoundingClientRect());
+  else if ((tier === 'completo' && aberto < arcoLimite) || (tier === 'leve' && way.width < 0.9 * vw)) somar(stage);
   if (!caixas.length) return { vao: vh, fracao: 1, onde: 0 };
   caixas.sort((a, b) => a[0] - b[0]);
   let fim = 0;
@@ -75,6 +77,18 @@ TITULO_NA_TELA = """() => {
 
 QUADRO = "() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true))))"
 
+ABERTURA_COM_CONTEUDO = """() => {
+  const topo = document.querySelector('#topo');
+  const open = parseFloat(getComputedStyle(topo).getPropertyValue('--open'));
+  if (open < 0.6 || open >= 0.9) return true;
+  const inside = document.querySelector('.door-inside');
+  if (Number(getComputedStyle(inside).opacity) < 0.45) return false;
+  const way = document.querySelector('.door-way').getBoundingClientRect();
+  const title = inside.querySelector('h2').getBoundingClientRect();
+  return title.left >= way.left - 1 && title.right <= way.right + 1
+    && title.top >= Math.max(0, way.top) && title.bottom <= Math.min(innerHeight, way.bottom);
+}"""
+
 
 def abrir(browser, largura, altura, query):
     context, page, errors = page_at(browser, largura, query, viewport={"width": largura, "height": altura}, **MOVIMENTO)
@@ -90,6 +104,7 @@ def varrer_completo(browser, largura, altura):
     page.wait_for_function("() => window.__door && document.querySelector('.pin-spacer') !== null")
     inicio, fim = page.evaluate("() => [window.__door.start, window.__door.end]")
     piores = []
+    sem_conteudo = []
     s = inicio
     while s <= fim + DEPOIS * altura + 0.5:
         p = (s - inicio) / (fim - inicio)
@@ -103,8 +118,11 @@ def varrer_completo(browser, largura, altura):
         r = page.evaluate(VAO, ARCO_CONTA_ATE)
         if r["fracao"] > VAO_MAXIMO:
             piores.append(f"p={p:.2f} vão={r['vao']}px em y={r['onde']}")
+        if not page.evaluate(ABERTURA_COM_CONTEUDO):
+            sem_conteudo.append(f"p={p:.2f}")
         s += PASSO * altura
     check(f"{nome}: nenhuma faixa vazia maior que 35% da janela", not piores, "; ".join(piores))
+    check(f"{nome}: título visível e dentro do arco enquanto o vão se alarga", not sem_conteudo, "; ".join(sem_conteudo))
     page.evaluate("() => window.__door.goto(1)")
     page.wait_for_function("() => window.__door.progress === 1")
     page.wait_for_function(QUADRO)
@@ -114,9 +132,9 @@ def varrer_completo(browser, largura, altura):
     context.close()
 
 
-def varrer_estatico(browser, largura, altura):
-    nome = f"estático {largura}x{altura}"
-    context, page, errors = abrir(browser, largura, altura, "?tier=estatico")
+def varrer_sem_trava(browser, largura, altura, tier):
+    nome = f"{tier} {largura}x{altura}"
+    context, page, errors = abrir(browser, largura, altura, f"?tier={tier}")
     palco = page.evaluate("() => document.querySelector('.door-stage').offsetHeight")
     piores = []
     s = 0.0
@@ -136,13 +154,45 @@ def varrer_estatico(browser, largura, altura):
     context.close()
 
 
+def medir_saida_da_trava(browser, largura, altura):
+    nome = f"completo {largura}x{altura}"
+    context, page, _ = abrir(browser, largura, altura, "?tier=completo")
+    page.wait_for_function("() => window.__door && document.querySelector('.pin-spacer') !== null")
+    inicio, fim = page.evaluate("() => [window.__door.start, window.__door.end]")
+    pontos = sorted(set([round(fim + i * 0.025 * altura) for i in range(-36, 13)] + [round(fim)]))
+    amostras = []
+    for s in pontos:
+        page.evaluate("(p) => window.__door.goto(p)", (s - inicio) / (fim - inicio))
+        page.wait_for_function("(y) => Math.abs(scrollY - y) < 1.5", arg=s)
+        page.wait_for_function(QUADRO)
+        amostras.append(page.evaluate("""() => [scrollY,
+            document.querySelector('#demonstracoes h2').getBoundingClientRect().top,
+            Number(document.querySelector('#topo').style.getPropertyValue('--open'))]"""))
+
+    def velocidade(a, b):
+        return (a[1] - b[1]) / (b[0] - a[0])
+
+    antes, soltura, depois = [min(amostras, key=lambda a: abs(a[0] - y)) for y in (fim - 0.05 * altura, fim, fim + 0.05 * altura)]
+    v_antes, v_depois = velocidade(antes, soltura), velocidade(soltura, depois)
+    check(f"{nome}: velocidade na soltura muda no máximo 2x ({v_antes:.2f} → {v_depois:.2f})",
+          0 < 0.5 * v_depois <= v_antes <= 2 * v_depois)
+    trechos = [(amostras[i], amostras[i + 10]) for i in range(len(amostras) - 10)
+               if amostras[i][2] >= 0.9 and amostras[i + 10][0] <= fim + 1]
+    velocidades = [velocidade(a, b) for a, b in trechos]
+    menor = min(velocidades, default=0)
+    check(f"{nome}: demonstrações seguem avançando enquanto a porta termina de abrir (mínimo {menor:.2f})",
+          menor >= 0.25, str([round(v, 3) for v in velocidades]))
+    context.close()
+
+
 if __name__ == "__main__":
     with sync_playwright() as p:
         browser = p.chromium.launch(args=ARGS)
         for largura, altura in TAMANHOS:
-            for teste in (varrer_completo, varrer_estatico):
+            for teste, args in ((varrer_completo, ()), (varrer_sem_trava, ("estatico",)),
+                                (varrer_sem_trava, ("leve",)), (medir_saida_da_trava, ())):
                 try:
-                    teste(browser, largura, altura)
+                    teste(browser, largura, altura, *args)
                 except Exception as erro:  # um teste que estoura conta como falha e não derruba os outros
                     check(f"{teste.__name__} {largura}x{altura} terminou sem exceção", False, str(erro).splitlines()[0])
         browser.close()

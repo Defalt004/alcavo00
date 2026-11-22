@@ -1,7 +1,7 @@
 /*
  * Topo e porta. Sem data-tier (sem JavaScript) e em 'estatico' a porta já está aberta: o topo e as
- * demonstrações ficam um embaixo do outro, tudo visível. Em 'completo' e 'leve' o JavaScript
- * escreve --open, --radius, --hero-text, --inside e --rise (doorState) e o transform do arco.
+ * demonstrações ficam um embaixo do outro, tudo visível. Em 'completo' o JavaScript
+ * escreve o estado e o transform do arco. Em 'leve' só muda o estado fechado/aberto.
  * Só transform e opacity animam, com uma exceção do controlador (R10): o border-radius do arco.
  */
 .door {
@@ -9,7 +9,6 @@
   --radius: 0;
   --hero-text: 1; /* padrão visível: sem JavaScript o H1 nunca some, mesmo fora da guarda de data-tier */
   --inside: 1;
-  --rise: 0;
   --gutter: clamp(16px, 5.5vw, 80px);
   position: relative;
 }
@@ -159,39 +158,31 @@
   display: none;
 }
 
-/* Animado (completo e leve): o estado vem das variáveis. */
+/* Completo: o estado vem das variáveis. */
 /* border-radius animado: exceção registrada pelo controlador (R10), só no arco e no vão; o resto só transform/opacity. */
-.door[data-tier='completo'] .door-arch,
-.door[data-tier='leve'] .door-arch {
+.door[data-tier='completo'] .door-arch {
   border-radius: calc(50% * var(--radius)) calc(50% * var(--radius)) 0 0 / calc(44.12% * var(--radius))
     calc(44.12% * var(--radius)) 0 0;
 }
-.door[data-tier='completo'] .door-way,
-.door[data-tier='leve'] .door-way {
+.door[data-tier='completo'] .door-way {
   border-radius: calc(50% * var(--radius)) calc(50% * var(--radius)) 0 0 / calc(24% * var(--radius))
     calc(24% * var(--radius)) 0 0;
 }
-.door[data-tier='completo'] .door-hero,
-.door[data-tier='leve'] .door-hero {
+.door[data-tier='completo'] .door-hero {
   opacity: var(--hero-text);
   transform: translate3d(0, calc((1 - var(--hero-text)) * -32px), 0);
 }
 .door[data-tier='completo'] .site-header,
-.door[data-tier='leve'] .site-header,
 .door[data-tier='completo'] .door-hint {
   opacity: var(--hero-text);
 }
-.door[data-tier='completo'] .door-inside,
-.door[data-tier='leve'] .door-inside {
+/* Durante a trava, as demonstrações crescem a partir do topo do vão. */
+.door[data-tier='completo'] .door-inside {
   position: relative;
   z-index: 2;
   opacity: var(--inside);
-}
-/* completo: a seção inteira fica fixa; as demonstrações ficam por cima do palco, no lugar, e sobem
-   os últimos 12vh (--rise) enquanto aparecem, até a trava soltar. */
-.door[data-tier='completo'] .door-inside {
   margin-top: -100vh;
-  transform: translate3d(0, calc(var(--rise) * 12vh), 0);
+  transform-origin: 50% 0;
 }
 .door[data-hero-off] .door-hero,
 .door[data-hero-off] .site-header {
@@ -201,21 +192,12 @@
   pointer-events: none;
 }
 
-/* leve: a porta abre de uma vez, em 600 ms. */
-.door[data-tier='leve'] .door-arch,
+/* Leve: o vão se alarga dentro da moldura, com as demonstrações no fluxo normal. */
 .door[data-tier='leve'] .door-way {
-  transition:
-    transform 600ms cubic-bezier(0.65, 0, 0.35, 1),
-    border-radius 600ms cubic-bezier(0.65, 0, 0.35, 1);
+  transition: transform 400ms cubic-bezier(0.22, 1, 0.36, 1);
 }
-.door[data-tier='leve'] .door-hero,
-.door[data-tier='leve'] .site-header {
-  transition:
-    opacity 300ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-.door[data-tier='leve'] .door-inside {
-  transition: opacity 600ms cubic-bezier(0.22, 1, 0.36, 1) 150ms;
+.door[data-tier='leve'][data-door-progress='1'] .door-way {
+  transform: scale(1.55, 1.08);
 }
 
 /* Dica de rolagem (só no completo, no desktop). */

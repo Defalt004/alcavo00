@@ -11,7 +11,7 @@ Landing de uma página que vende sites para negócios locais (tráfego pago leva
 Next.js 16 (Pages Router, exportação estática), React 19, GSAP 3.15 e Lenis 1.3. Fontes Fraunces e Manrope em `public/fonts` (woff2, sem Google Fonts em execução).
 
 - `npm run fresh`: compila e reinicia o servidor em `http://127.0.0.1:4180` (use sempre depois de alterar código).
-- `npm test`: testes de lógica (Node, `node --test tests/`).
+- `npm test`: testes de lógica (Node, `node --test "tests/*.test.mjs"`).
 - `python -P tests-browser/run_all.py`: testes de navegador (Playwright), em 1440 e 390 px.
 - `npm run build`: gera `vercel.json`, `public/robots.txt` e `public/sitemap.xml` (via `prebuild`) e exporta para `dist/`.
 - `?tier=completo|leve|estatico` na URL força o nível de animação (para testes e capturas). `window.__door` é o gancho de teste da porta.

@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { archTransform, DOORWAY } from '../src/lib/archZoom.js';
+import { archTransform, doorway, insideFit, DOORWAY } from '../src/lib/archZoom.js';
+import { doorState } from '../src/lib/door.js';
 
 const close = (a, b, eps = 1e-6) => Math.abs(a - b) < eps;
 
@@ -54,6 +55,37 @@ for (const { nome, rest, view } of casos) {
       assert.ok(t.sx >= prev.sx && t.sy >= prev.sy && t.wayX >= prev.wayX && t.wayY >= prev.wayY);
       prev = t;
     }
+  });
+}
+
+for (const { nome, rest, view } of casos) {
+  const contentW = Math.min(1200, view.W - 2 * (nome === 'celular' ? 16 : 80));
+  test(`${nome}: doorway() é a caixa do vão desenhada`, () => {
+    for (const o of [0, 0.3, 0.7, 1]) {
+      const t = archTransform(rest, view, o);
+      const d = doorway(rest, t);
+      const w = wayBox(rest, t);
+      assert.ok(close(d.l, w.l) && close(d.r, w.r) && close(d.top, w.top) && close(d.bottom, w.bottom), `open=${o}`);
+    }
+  });
+  test(`${nome}: as demonstrações cabem no vão, abaixo do canto arredondado`, () => {
+    for (let i = 0; i <= 40; i++) {
+      const p = i / 40;
+      const st = doorState(p);
+      if (st.inside <= 0) continue;
+      const d = doorway(rest, archTransform(rest, view, st.open));
+      const f = insideFit(d, view, st, contentW, 0.22 * view.H);
+      const l = view.W / 2 + f.dx - (contentW * f.k) / 2;
+      const r = view.W / 2 + f.dx + (contentW * f.k) / 2;
+      if (f.k < 1) assert.ok(l >= d.l + 11.9 && r <= d.r - 11.9, `p=${p} l=${l} r=${r} vão=${d.l}..${d.r}`);
+      assert.ok(f.dy >= d.top + 0.24 * (d.bottom - d.top) * st.radius - 1e-6, `p=${p}`);
+    }
+  });
+  test(`${nome}: no fim da trava as demonstrações estão no lugar, sem escala`, () => {
+    const st = doorState(1);
+    const d = doorway(rest, archTransform(rest, view, st.open));
+    const f = insideFit(d, view, st, contentW, 0.22 * view.H);
+    assert.ok(close(f.dx, 0, 1e-6) && close(f.dy, 0, 1e-6) && f.k === 1, JSON.stringify(f));
   });
 }
 

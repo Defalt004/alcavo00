@@ -4,16 +4,16 @@
 
 ## Estado atual
 
-Construída e revisada localmente na branch `construcao`. **Não publicada.** Não publicar enquanto o card "Essencial" mostrar o espaço reservado "Em breve" (depende da reforma do site01, ver Pendências). O Essencial já tem um exemplo real no ar (Véspera Skin Lab), mas o espaço reservado do site01 continua e a reforma segue pendente.
+Construída e revisada localmente na branch `construcao`. A rodada final da transição da porta foi concluída em 22/11/2026. **Não publicada.** Não publicar enquanto o card "Essencial" mostrar o espaço reservado "Em breve" (depende da reforma do site01, ver Pendências). O Essencial já tem um exemplo no ar (Véspera Skin Lab) e ainda reserva espaço para o site01.
 
-Verificação final (22/11/2026, depois da correção da transição): `node --test tests/` 64 de 64; `python -P tests-browser/run_all.py` todos passaram (395 verificações nos 9 arquivos), em 1440 e 390 px.
+Na primeira correção da transição, registrada em `75fc31d`, passaram 64 testes de lógica e 395 verificações de navegador. A rodada final está detalhada no fim deste arquivo.
 
-Comandos: `npm run fresh` (compila e reinicia), `npm test`, `python -P tests-browser/run_all.py`, `npm run build`. Detalhes em `CLAUDE.md`.
+Abertura no Windows: dois cliques em `Abrir Site05.cmd`. Ele recompila e abre a prévia local. Feche a janela do inicializador para encerrar. Para desenvolvimento, use `npm run fresh`, `npm test`, `python -P tests-browser/run_all.py` e `npm run build`.
 
 ## O que foi construído
 
 - **Porta (hero):** palco fixo em Tinta com o arco âmbar do logo; ao rolar, o arco cresce e abre, revelando as demonstrações. Três níveis (completo, leve, estático) e estado puro do progresso em `src/lib/door.js`.
-  - Transição corrigida em 22/11/2026 (relato do Nicolas: faixa Creme vazia antes das demos, abertura rápida demais). No `completo` a trava passou de 150% para **240%** da altura da tela e fixa a **seção inteira** (palco + demonstrações por cima dele): as demos aparecem no lugar, dentro do vão, quando o arco ainda tem um fio de moldura (`inside` 0,59 a 0,75), sobem os últimos 12vh (`--rise`) até a trava soltar e a página segue rolando sem vão. `tests-browser/test_door_flow.py` varre a porta e 1,5 tela depois (1920x920, 1440x900, 1280x600, 390x844; completo e estático) e falha se houver faixa vazia maior que 35% da janela.
+  - No `completo`, a seção inteira fica fixa por **220%** da altura da tela. As demonstrações aparecem dentro do vão (progresso de 0,46 a 0,58), crescem com ele e aceleram na subida final. No `leve`, o vão do arco se alarga uma vez com CSS e as demonstrações seguem visíveis na rolagem nativa. A varredura de `tests-browser/test_door_flow.py` cobre os três níveis em 1920×920, 1440×900, 1280×600 e 390×844.
 - **Demonstrações:** LUSTRO, Véspera Skin Lab e Confete, mais um espaço "Em breve" (negócio local). Todas com o rótulo "Demonstração".
 - **O que um site bem feito muda:** quatro benefícios.
 - **Como funciona:** três passos (WhatsApp, criação e publicação, clientes quando quiser).
@@ -70,3 +70,12 @@ Testes
 - `tests-browser/test_tracking.py`: rota e requisições registradas na página, não no contexto (popup de `target=_blank` não é observado); o caminho "ligado" do `_document` não tem teste.
 - `tests-browser/test_smoke.py`: o status 200 vem de uma requisição separada.
 - `PLACEMENTS` continua duplicado em `test_tracking.py` (Python não importa JS); `tests/placements.test.mjs` confere os placements do código e do `dist/` contra a lista oficial.
+
+## 22/11/2026 · Conclusão da transição da porta
+
+- A retomada partiu dos ajustes de geometria e testes que o Claude deixou no índice do Git. O `completo` ganhou origem de escala no topo e subida de 22% da altura do palco, acelerada a partir de 63% do progresso. O `leve` abre o vão após 15% da altura do palco com uma transição CSS de 400 ms. Topo e demonstrações seguem visíveis no fluxo normal.
+- A varredura passou a medir trechos vazios nos três níveis, o encaixe do título dentro do arco e a velocidade do título antes e depois da liberação da trava. O teste de estado agora consulta `src/lib/door.js` diretamente e inclui `rise`. O comando `npm test` usa um padrão de arquivos compatível com o Node 22 fixado pelo projeto.
+- Código e testes em `src/lib/{archZoom,door}.js`, `src/sections/Door.jsx`, `src/styles/door.css`, `tests/` e `tests-browser/`. Inicializador em `Abrir Site05.cmd`, `scripts/fresh.ps1` e `scripts/serve.mjs`.
+- No Node 22.23.5, o inicializador executou `npm run fresh`, gerou a exportação e a prévia respondeu HTTP 200 em `127.0.0.1:4180`. `npm test` passou com 72 testes. A suíte Playwright passou com 430 verificações em 9 arquivos, incluindo movimento reduzido e navegação sem JavaScript. Nas quatro dimensões medidas, a velocidade do título na soltura passou de cerca de 0,52 para 1 px por pixel de rolagem. Nos trechos de ¼ de tela com o arco quase aberto, a média mínima foi de 0,26. Capturas conferidas em 1440×900 e 390×844. Medição em celular físico segue a confirmar.
+- A revisão de segurança da exportação estática seguiu o procedimento local e as referências de [Mayk Brito](https://maykbrito.dev/blog/seguran-a-para-vibe-code-apps-guia-completo/), [OWASP ASVS](https://owasp.org/projects/asvs/) e [Next.js Pages Router](https://nextjs.org/docs/pages/guides/static-exports). O teste de produção da CSP passou com a medição desligada. O `npm audit --omit=dev` retornou zero alertas e a inspeção do `dist/` não encontrou arquivos internos ou padrões de credenciais pesquisados.
+- [Tarefa no Notion]((link interno do Notion removido)). A publicação depende da reforma do site01, da definição da URL final e de pedido explícito do Nicolas.

@@ -10,16 +10,19 @@ const easeInOutSine = (t) => (1 - Math.cos(Math.PI * t)) / 2;
 const clean = (v) => v + 0;
 
 // Progresso 0..1 da rolagem na seção da porta -> estado de cada elemento.
-// As demonstrações aparecem no lugar (dentro do vão) antes de o arco perder a moldura: a tela nunca
-// fica só Creme. `rise` (1 a 0) é quanto falta para elas subirem até o lugar; chega a 0 só no fim
-// da trava, então a página segue se movendo até soltar.
+// A porta abre por quase toda a trava. As demonstrações aparecem dentro do vão (encaixadas nele pelo
+// Door.jsx, com archZoom.insideFit) assim que ele fica grande: a tela nunca fica só Creme. `rise`
+// (1 a 0) é quanto falta para elas subirem até o lugar; acelera (easeIn) até a trava soltar, para a
+// rolagem seguir sem parada no fim nem tranco na soltura.
 export function doorState(p) {
-  const t = Number.isFinite(p) ? clamp01(p) : 0;
+  const n = Number(p);
+  const t = Number.isNaN(n) ? 0 : clamp01(n);
+  const subida = ramp(t, 0.63, 1);
   return {
-    open: clean(easeInOutSine(ramp(t, 0.03, 0.8))),
-    radius: clean(1 - ramp(t, 0.4, 0.8)),
+    open: clean(easeInOutSine(ramp(t, 0.03, 0.96))),
+    radius: clean(1 - ramp(t, 0.4, 0.96)),
     heroText: clean(1 - ramp(t, 0.03, 0.24)),
-    inside: clean(ramp(t, 0.59, 0.75)),
-    rise: clean(1 - ramp(t, 0.59, 1)),
+    inside: clean(ramp(t, 0.46, 0.58)),
+    rise: clean(1 - subida * subida),
   };
 }

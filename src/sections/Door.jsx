@@ -6,7 +6,7 @@ import Seta from '../components/Seta';
 import { hero } from '../content';
 import { contactHref } from '../lib/whatsapp';
 import { doorState } from '../lib/door';
-import { archTransform } from '../lib/archZoom';
+import { archTransform, doorway, insideFit } from '../lib/archZoom';
 import { forcedTier } from '../lib/useTier';
 import { keepScrollOnReload, scrollToImmediate } from '../lib/motion';
 
@@ -27,12 +27,17 @@ function restBox(arch, stage) {
   };
 }
 
-// Desenha o estado da porta: variáveis CSS na seção e o zoom do arco.
-function painter(section, stage, arch) {
+// Subida final das demonstrações no 'completo', em fração da altura do palco (ver doorState.rise).
+const SUBIDA = 0.22;
+
+// Desenha a porta completa e encaixa as demonstrações no vão, por cima do palco fixo.
+function painter(section, stage, arch, inside) {
   const way = arch.firstElementChild;
+  const conteudo = inside.querySelector('.demos-inner');
   let geo = null;
   const measure = () => {
     geo = restBox(arch, stage);
+    geo.contentW = (conteudo ?? inside).offsetWidth;
   };
   const paint = (p) => {
     const st = doorState(p);
@@ -48,6 +53,8 @@ function painter(section, stage, arch) {
     const t = archTransform(geo.rest, geo.view, st.open);
     arch.style.transform = `translate(${t.tx.toFixed(2)}px, ${t.ty.toFixed(2)}px) scale(${t.sx.toFixed(5)}, ${t.sy.toFixed(5)})`;
     way.style.transform = `scale(${t.wayX.toFixed(5)}, ${t.wayY.toFixed(5)})`;
+    const f = insideFit(doorway(geo.rest, t), geo.view, st, geo.contentW, SUBIDA * geo.view.H);
+    inside.style.transform = `translate3d(${f.dx.toFixed(2)}px, ${f.dy.toFixed(2)}px, 0) scale(${f.k.toFixed(5)})`;
   };
   const clear = () => {
     ['--open', '--radius', '--hero-text', '--inside', '--rise'].forEach((v) => section.style.removeProperty(v));
@@ -56,20 +63,21 @@ function painter(section, stage, arch) {
     section.dataset.doorProgress = '1';
     arch.style.transform = '';
     way.style.transform = '';
+    inside.style.transform = '';
   };
   return { measure, paint, clear };
 }
 
-// completo: a seção inteira (palco e, por cima dele, as demonstrações) fica fixa por 240% da altura
-// da tela e a rolagem abre a porta. As demonstrações aparecem no lugar, dentro do vão, e a trava
-// solta com elas já na tela: a página segue rolando sem vão Creme.
+// completo: a seção inteira (palco e, por cima dele, as demonstrações) fica fixa por 220% da altura
+// da tela e a rolagem abre a porta. As demonstrações aparecem dentro do vão, encaixadas nele, crescem
+// com ele e sobem acelerando até a trava soltar: a página segue rolando sem vão Creme nem tranco.
 function setupCompleto({ section, stage, arch, inside, progress, hook }) {
   gsap.registerPlugin(ScrollTrigger);
   // O resize é tratado aqui embaixo (para guardar o progresso pelo layout antigo).
   // ATENÇÃO: ScrollTrigger.config é GLOBAL. O refresh automático no resize fica desligado para a
   // página inteira; só o Door refaz as medidas. Um ScrollTrigger futuro não pode contar com ele.
   ScrollTrigger.config({ ignoreMobileResize: true, autoRefreshEvents: 'visibilitychange,DOMContentLoaded,load' });
-  const { measure, paint, clear } = painter(section, stage, arch);
+  const { measure, paint, clear } = painter(section, stage, arch, inside);
   // O ScrollTrigger começa em -0,001 px: no topo o progresso vem como 7e-7. Prende as pontas.
   const draw = (self) => {
     const p = self.progress < 1e-4 ? 0 : self.progress > 1 - 1e-4 ? 1 : self.progress;
@@ -79,7 +87,7 @@ function setupCompleto({ section, stage, arch, inside, progress, hook }) {
   const trigger = ScrollTrigger.create({
     trigger: section,
     start: 'top top',
-    end: '+=240%',
+    end: '+=220%',
     pin: true,
     scrub: true,
     onUpdate: draw,
@@ -149,39 +157,30 @@ function setupCompleto({ section, stage, arch, inside, progress, hook }) {
   };
 }
 
-// leve: sem fixar. Quando o topo sai 40% da tela, a porta abre com transição CSS (door.css).
-function setupLeve({ section, stage, arch, progress, hook }) {
-  const { measure, paint, clear } = painter(section, stage, arch);
-  let raf = 0;
+// Leve: uma mudança de estado abre o vão dentro da moldura. Topo e demos seguem a rolagem nativa.
+function setupLeve({ section, stage, progress, hook }) {
+  const abertura = () => stage.offsetHeight * 0.15;
+  let limite = abertura();
   const update = () => {
-    raf = 0;
-    const p = stage.getBoundingClientRect().top < -0.4 * window.innerHeight ? 1 : 0;
+    const p = window.scrollY >= limite ? 1 : 0;
     if (p !== progress.current) {
       progress.current = p;
-      paint(p);
+      section.dataset.doorProgress = String(p);
     }
   };
-  const onScroll = () => {
-    if (!raf) raf = requestAnimationFrame(update);
-  };
   const onResize = () => {
-    measure();
-    paint(progress.current);
+    limite = abertura();
     hook.resizes += 1;
-    onScroll();
+    update();
   };
-  progress.current = 0;
-  measure();
-  paint(0);
   update();
-  hook.goto = (p) => scrollToImmediate(p >= 1 ? stage.offsetHeight * 0.5 : 0);
-  window.addEventListener('scroll', onScroll, { passive: true });
+  hook.goto = (p) => scrollToImmediate(p >= 1 ? Math.ceil(limite) : 0);
+  window.addEventListener('scroll', update, { passive: true });
   window.addEventListener('resize', onResize);
   return () => {
-    cancelAnimationFrame(raf);
-    window.removeEventListener('scroll', onScroll);
+    window.removeEventListener('scroll', update);
     window.removeEventListener('resize', onResize);
-    clear();
+    section.dataset.doorProgress = '1';
   };
 }
 
