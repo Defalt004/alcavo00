@@ -289,7 +289,7 @@
   align-items: center;
   gap: 6px;
   width: max-content;
-  min-height: 40px;
+  min-height: 44px;
   font-weight: 700;
   color: var(--tinta);
   text-decoration: underline;

@@ -157,7 +157,7 @@ export const comoFunciona = {
 
 export const precos = {
   titulo: 'Escolha o site do tamanho do seu negócio',
-  texto: 'Três faixas, da página simples à cena animada. Cada uma com sites de exemplo para você ver funcionando.',
+  texto: 'Três faixas, da página simples à cena animada. Cada uma com exemplos para você ver.',
 };
 
 export const duvidas = {

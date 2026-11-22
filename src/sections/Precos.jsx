@@ -37,7 +37,7 @@ export default function Precos() {
                 data-destaque={p.destaque ? '' : undefined}
                 aria-labelledby={`plano-${p.id}`}
               >
-                {p.destaque && <p className="plano-selo">Mais escolhido</p>}
+                {p.destaque && <p className="plano-selo">Recomendado</p>}
                 <h3 id={`plano-${p.id}`}>{p.nome}</h3>
                 <p className="plano-preco">
                   <span className="plano-de">a partir de</span>{' '}

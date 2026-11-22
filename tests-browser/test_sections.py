@@ -126,13 +126,13 @@ def test_precos(browser):
     if destaque.count() == 1:
         texto = destaque.text_content()
         check("destaque é o Profissional", "Profissional" in texto)
-        check("selo Mais escolhido no destaque", "Mais escolhido" in texto)
+        check("selo Recomendado no destaque", "Recomendado" in texto)
         borda = page.evaluate(
             "(el) => { const s = getComputedStyle(el); return [s.borderTopWidth, s.borderTopColor]; }",
             destaque.element_handle(),
         )
         check("destaque com borda Âmbar de 2 px", borda == ["2px", AMBAR], str(borda))
-    check("selo só uma vez", page.get_by_text("Mais escolhido").count() == 1)
+    check("selo só uma vez", page.get_by_text("Recomendado").count() == 1)
     faixas = ["Essencial", "Profissional", "Sob medida"]
     botoes = page.locator("#precos a.plano-cta")
     check("3 botões Quero este", botoes.count() == 3, str(botoes.count()))
@@ -281,8 +281,11 @@ ESTADO_FLUTUANTE_JS = """
 }
 """
 
+# [sel, alvo]: o alvo precisa estar na tela no momento da checagem (sem passar no vazio).
 NAO_COBRE_JS = """
-(sel) => {
+([sel, alvo]) => {
+  const t = document.querySelector(alvo).getBoundingClientRect();
+  if (!(t.top < innerHeight && t.bottom > 0)) return false;
   const f = document.querySelector('a.whats-float');
   const s = getComputedStyle(f);
   if (parseFloat(s.opacity) < 0.05 || s.visibility === 'hidden') return true;
@@ -320,16 +323,17 @@ def test_flutuante_nao_cobre(browser):
         check(f"{tier}: aparece depois do topo", esperar(page, "() => (" + ESTADO_FLUTUANTE_JS + ")().visivel"))
         botoes = page.locator("#precos a.plano-cta")
         for i in range(botoes.count()):
-            rolar_ate(page, f"#precos article.plano:nth-of-type({i + 1}) a.plano-cta", "end")
-            ok = esperar(page, NAO_COBRE_JS, "#precos a.plano-cta")
+            alvo = f"#precos article.plano:nth-of-type({i + 1}) a.plano-cta"
+            rolar_ate(page, alvo, "end")
+            ok = esperar(page, NAO_COBRE_JS, ["#precos a.plano-cta", alvo])
             check(f"{tier}: não cobre o Quero este {i + 1}", ok, str(page.evaluate(ESTADO_FLUTUANTE_JS)))
         # Subindo de volta para antes dos preços, ele reaparece (o observador solta os cartões).
         rolar_ate(page, "#como-funciona", "start")
         check(f"{tier}: volta a aparecer fora dos preços", esperar(page, "() => (" + ESTADO_FLUTUANTE_JS + ")().visivel"))
         rolar_ate(page, "#contato", "center")
-        check(f"{tier}: não cobre a chamada final", esperar(page, NAO_COBRE_JS, "#contato a, #contato h2"))
+        check(f"{tier}: não cobre a chamada final", esperar(page, NAO_COBRE_JS, ["#contato a, #contato h2", "#contato a"]))
         rolar_ate(page, "footer.rodape", "end")
-        check(f"{tier}: não cobre o rodapé", esperar(page, NAO_COBRE_JS, "footer.rodape a"))
+        check(f"{tier}: não cobre o rodapé", esperar(page, NAO_COBRE_JS, ["footer.rodape a", "footer.rodape .rodape-whats"]))
         check(f"{tier}: sem pageerror", not errors, str(errors))
         context.close()
 
