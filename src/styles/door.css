@@ -175,6 +175,46 @@
   opacity: var(--hero-text);
   transform: translate3d(0, calc((1 - var(--hero-text)) * -32px), 0);
 }
+.door[data-tier='leve'] .door-hero:not(:focus-within) {
+  opacity: var(--hero-text);
+}
+.door[data-tier='leve'] .demos {
+  padding-top: clamp(40px, 8svh, 70px);
+}
+.door[data-door-driver='scroll-css'] :is(.door-arch, .door-way, .door-hero:not(:focus-within)) {
+  animation-duration: auto;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+  animation-timeline: scroll(root block);
+  animation-range: 0px var(--porta-distancia);
+}
+.door[data-door-driver='scroll-css'] :is(.door-arch, .door-way) {
+  animation-name: porta-leve-geometria;
+}
+.door[data-door-driver='scroll-css'] .door-hero:not(:focus-within) {
+  animation-name: porta-leve-texto;
+}
+.door[data-door-driver='transicao'] :is(.door-arch, .door-way) {
+  transition: transform 160ms ease-out;
+}
+.door[data-door-driver='transicao'] .door-hero {
+  transition: opacity 160ms linear;
+}
+@keyframes porta-leve-geometria {
+  0% { transform: var(--porta-0); }
+  8% { transform: var(--porta-8); }
+  20% { transform: var(--porta-20); }
+  38% { transform: var(--porta-38); }
+  56% { transform: var(--porta-56); }
+  72% { transform: var(--porta-72); }
+  86% { transform: var(--porta-86); }
+  94% { transform: var(--porta-94); }
+  100% { transform: var(--porta-100); }
+}
+@keyframes porta-leve-texto {
+  0%, 20% { opacity: 1; }
+  56%, 100% { opacity: 0; }
+}
 .door[data-tier='completo'] .site-header,
 .door[data-tier='completo'] .door-hint {
   opacity: var(--hero-text);

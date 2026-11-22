@@ -157,64 +157,95 @@ function setupCompleto({ section, stage, arch, inside, progress, hook }) {
   };
 }
 
-// Leve: a moldura e o vão crescem desde o início do gesto. O topo continua no fluxo da página.
+// Os pontos da abertura correspondem aos keyframes em door.css.
+const QUADROS_LEVES = [0, 8, 20, 38, 56, 72, 86, 94, 100];
+
+// Leve: prepara a geometria no layout. Onde disponível, o navegador anima junto com a rolagem.
 function setupLeve({ section, stage, arch, progress, hook }) {
   const way = arch.firstElementChild;
   const cta = stage.querySelector('.door-cta');
-  const larguraExtra = 0.36;
-  let limite;
-  let alturaExtra;
-  let frame = 0;
-  let anterior = null;
-  const measure = () => {
-    limite = Math.max(1, Math.min(Math.round(stage.offsetHeight * 0.26), 190));
-    const { left, right, bottom } = arch.getBoundingClientRect();
-    const botao = cta.getBoundingClientRect();
-    const margem = (arch.offsetWidth * (1 + larguraExtra)) / 2;
-    const centro = (left + right) / 2;
-    const altura = arch.offsetHeight;
-    // O arco cresce a partir da base. Se estiver abaixo do botão, guarda espaço entre os dois.
-    const ladoALado = centro + margem <= botao.left || centro - margem >= botao.right;
-    const espaco = bottom - altura - botao.bottom - 12;
-    alturaExtra = ladoALado ? 0.44 : Math.max(0, Math.min(0.44, espaco / Math.max(1, altura)));
-  };
+  const hero = cta.parentElement;
+  const nativo = CSS.supports('animation-timeline: scroll(root block)') && CSS.supports('animation-range: 0px 100px');
+  const diagnostico = Boolean(forcedTier()) || new URLSearchParams(location.search).has('diagnostico');
+  if (!diagnostico) section.removeAttribute('data-door-progress');
+  section.dataset.doorDriver = nativo ? 'scroll-css' : 'transicao';
+  let distancia;
+  let quadros;
+  let quadroAtual;
+
   const update = () => {
-    frame = 0;
-    const p = Math.max(0, Math.min(window.scrollY / limite, 1));
-    if (p === anterior) return;
-    anterior = p;
+    const p = Math.max(0, Math.min(window.scrollY / distancia, 1));
+    if (p === progress.current) return;
+    if ((progress.current >= 0.56) !== (p >= 0.56)) section.toggleAttribute('data-hero-off', p >= 0.56);
     progress.current = p;
-    section.dataset.doorProgress = String(p);
-    // Começa mais rápido para o crescimento ficar visível enquanto o arco ainda está na tela.
-    const abertura = p * (2 - p);
-    arch.style.transform = `scale3d(${1 + larguraExtra * abertura}, ${1 + alturaExtra * abertura}, 1)`;
-    way.style.transform = `scale3d(${1 + 0.78 * abertura}, ${1 + 0.16 * abertura}, 1)`;
+    if (diagnostico) section.dataset.doorProgress = String(p);
+    if (!nativo) {
+      const quadro = quadros.find(item => item.progresso >= p);
+      if (quadro === quadroAtual) return;
+      quadroAtual = quadro;
+      arch.style.transform = quadro.arco;
+      way.style.transform = quadro.vao;
+      hero.style.setProperty('--hero-text', quadro.texto);
+    }
   };
-  const onScroll = () => {
-    if (!frame) frame = requestAnimationFrame(update);
-  };
-  const onResize = () => {
-    measure();
-    anterior = null;
+
+  const measure = () => {
+    const { rest, view } = restBox(arch, stage);
+    rest.w = Math.max(1, rest.w);
+    rest.h = Math.max(1, rest.h);
+    distancia = Math.max(1, Math.round(view.H * 0.8));
+    const topoBotao = cta.getBoundingClientRect().bottom - stage.getBoundingClientRect().top;
+    const alturaSegura = Math.max(1, (rest.y + rest.h - topoBotao - 12) / rest.h);
+    quadros = QUADROS_LEVES.map(pct => {
+      const p = pct / 100;
+      const abertura = 1 - (1 - p) ** 3;
+      const t = archTransform(rest, view, abertura);
+      const saida = Math.max(0, Math.min((p - 0.2) / 0.36, 1));
+      const altura = Math.min(t.sy, alturaSegura + Math.max(0, t.sy - alturaSegura) * saida);
+      // As bordas ficam visíveis até os cartões entrarem na janela.
+      const aberturaVao = 0.225 * abertura + 0.775 * p ** 4;
+      return {
+        pct, progresso: p, texto: String(1 - saida),
+        arco: `translate3d(${t.tx}px, ${t.ty}px, 0) scale3d(${t.sx}, ${altura}, 1)`,
+        vao: `scale3d(${1 + (t.wayX - 1) * aberturaVao}, ${t.wayY}, 1)`,
+      };
+    });
+    if (nativo) {
+      section.style.setProperty('--porta-distancia', `${distancia}px`);
+      for (const quadro of quadros) {
+        arch.style.setProperty(`--porta-${quadro.pct}`, quadro.arco);
+        way.style.setProperty(`--porta-${quadro.pct}`, quadro.vao);
+      }
+    }
     hook.resizes += 1;
-    onScroll();
+    section.removeAttribute('data-hero-off');
+    progress.current = -1;
+    update();
   };
   measure();
-  update();
-  hook.goto = (p) => scrollToImmediate(Math.round(p * limite));
-  window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', onResize);
-  const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(onResize) : null;
-  observer?.observe(cta.parentElement);
-  observer?.observe(arch);
+  hook.goto = (p) => scrollToImmediate(Math.round(p * distancia));
+  window.addEventListener('scroll', update, { passive: true });
+  const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null;
+  if (observer) {
+    observer.observe(stage);
+    observer.observe(hero);
+    observer.observe(arch);
+  } else window.addEventListener('resize', measure);
   return () => {
-    cancelAnimationFrame(frame);
     observer?.disconnect();
-    window.removeEventListener('scroll', onScroll);
-    window.removeEventListener('resize', onResize);
+    window.removeEventListener('scroll', update);
+    if (!observer) window.removeEventListener('resize', measure);
     section.dataset.doorProgress = '1';
+    delete section.dataset.doorDriver;
+    section.style.removeProperty('--porta-distancia');
+    section.removeAttribute('data-hero-off');
+    hero.style.removeProperty('--hero-text');
     arch.style.transform = '';
     way.style.transform = '';
+    for (const pct of QUADROS_LEVES) {
+      arch.style.removeProperty(`--porta-${pct}`);
+      way.style.removeProperty(`--porta-${pct}`);
+    }
   };
 }
 

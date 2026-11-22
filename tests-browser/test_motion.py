@@ -261,23 +261,31 @@ def test_selecao_automatica_com_sinais_limitados(browser):
             check(f'{nome} sem parâmetro na URL: porta avança com a rolagem', page.locator('.pin-spacer').count() == 1)
             check(f'{nome}: Lenis ativo', page.locator('html.lenis').count() == 1)
         elif atual == esperado == 'leve':
+            driver = page.locator('#topo').get_attribute('data-door-driver')
+            check(f'{nome}: geometria delegada à rolagem CSS', driver == 'scroll-css', str(driver))
             check(f'{nome}: rolagem nativa sem seção presa', page.locator('.pin-spacer, html.lenis').count() == 0)
-            check(f'{nome}: arco começa fechado', page.locator('#topo').get_attribute('data-door-progress') == '0')
+            check(f'{nome}: arco começa fechado', page.locator('.door-arch').evaluate(
+                '(el) => Math.abs(el.getBoundingClientRect().width - el.offsetWidth) < 1'))
             fechado = page.locator('.door-arch').bounding_box()
             page.evaluate('() => window.scrollTo(0, 48)')
             page.wait_for_function('() => scrollY === 48')
             page.wait_for_function(DOIS_QUADROS)
-            abertura = float(page.locator('#topo').get_attribute('data-door-progress'))
             durante = page.locator('.door-arch').bounding_box()
-            check(f'{nome}: abertura intermediária no primeiro trecho do gesto', 0 < abertura < 1, str(abertura))
-            check(f'{nome}: arco inteiro cresce enquanto está na tela', durante['width'] > fechado['width'] * 1.1 and
+            check(f'{nome}: arco inteiro cresce enquanto está na tela', durante['width'] > fechado['width'] * 1.05 and
                   durante['height'] >= fechado['height'] and durante['y'] < altura and durante['y'] + durante['height'] > 0,
                   f'{fechado} -> {durante}')
             if largura < 700:
                 botao = page.locator('.door-cta').bounding_box()
                 check(f'{nome}: o arco mantém espaço para o botão', durante['y'] >= botao['y'] + botao['height'])
-            page.evaluate('() => window.scrollTo(0, innerHeight * 0.4)')
-            page.wait_for_function("() => document.querySelector('#topo').dataset.doorProgress === '1'")
+            page.evaluate('() => window.scrollTo(0, innerHeight * 0.42)')
+            page.wait_for_function(DOIS_QUADROS)
+            way = page.locator('.door-way')
+            meio = way.bounding_box()['width']
+            largo = page.locator('.door-arch').bounding_box()['width']
+            check(f'{nome}: a passagem ainda se abre depois do primeiro deslize', 0 < meio < largura and largo > largura * 0.8,
+                  f'vão {meio:.0f}px, arco {largo:.0f}px')
+            page.evaluate('() => window.scrollTo(0, innerHeight * 0.83)')
+            page.wait_for_function("() => document.querySelector('.door-way').getBoundingClientRect().width >= innerWidth")
             check(f'{nome}: arco abre com a rolagem', True)
             check(f'{nome}: demonstrações seguem logo após o topo', page.evaluate(
                 """() => {
@@ -289,12 +297,33 @@ def test_selecao_automatica_com_sinais_limitados(browser):
         context.close()
 
 
+def test_porta_sem_scroll_timeline(browser):
+    context = browser.new_context(viewport={'width': 390, 'height': 844}, has_touch=True,
+                                  is_mobile=True, reduced_motion='no-preference')
+    context.add_init_script("""(() => {
+      const supports = CSS.supports.bind(CSS);
+      CSS.supports = (...args) => !args[0].startsWith('animation-timeline') && supports(...args);
+    })()""")
+    page = context.new_page()
+    page.goto(BASE, wait_until='load')
+    esperar_tier(page, 'leve')
+    check('sem scroll timeline: usa transição CSS', page.locator('#topo').get_attribute('data-door-driver') == 'transicao')
+    fechado = page.locator('.door-way').bounding_box()['width']
+    page.evaluate('() => window.scrollTo(0, innerHeight * 0.45)')
+    page.wait_for_function("(w) => document.querySelector('.door-way').getBoundingClientRect().width > 1.5 * w", arg=fechado)
+    check('sem scroll timeline: o vão abre, com rolagem nativa', page.locator('.pin-spacer, html.lenis').count() == 0)
+    page.evaluate('() => window.scrollTo(0, 0)')
+    page.wait_for_function("(w) => Math.abs(document.querySelector('.door-way').getBoundingClientRect().width - w) < 1", arg=fechado)
+    check('sem scroll timeline: o vão fecha ao voltar ao topo', True)
+    context.close()
+
+
 def test_leve(browser):
     context, page, errors = abrir(browser, 390, "?tier=leve", **MOVIMENTO)
     esperar_tier(page, "leve")
     page.wait_for_function("() => document.documentElement.hasAttribute('data-motion')")
     rolar_ate(page, "#demonstracoes h2", "center")
-    page.wait_for_function("() => window.__door.progress === 1")
+    page.wait_for_function("() => window.__door.progress > 0.5")
     page.wait_for_function("() => getComputedStyle(document.querySelector('.door-inside')).opacity === '1'")
     check("leve: demonstrações opacas depois da porta", True)
     check("leve: demonstrações sem data-reveal (a porta já as revela)", page.locator("#demonstracoes [data-reveal]").count() == 0)
@@ -352,6 +381,7 @@ if __name__ == "__main__":
             test_salto_de_rolagem,
             test_leve,
             test_selecao_automatica_com_sinais_limitados,
+            test_porta_sem_scroll_timeline,
             test_hover_botoes,
         ):
             try:

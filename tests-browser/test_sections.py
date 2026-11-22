@@ -241,7 +241,7 @@ def test_faq_sem_js(browser):
 def abrir_sem_js(browser):
     context = browser.new_context(viewport={"width": 390, "height": 844}, java_script_enabled=False, has_touch=True, is_mobile=True)
     page = context.new_page()
-    page.goto("http://127.0.0.1:4180/", wait_until="load")
+    page.goto(BASE, wait_until="load")
     return context, page, []
 
 

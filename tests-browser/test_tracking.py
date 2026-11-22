@@ -1,19 +1,21 @@
 """Medição desligada: sem IDs, nada sai da página. python -P tests-browser/test_tracking.py"""
 import os
 import sys
+from urllib.parse import urlsplit
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from playwright.sync_api import sync_playwright  # noqa: E402
-from helpers import ARGS, check, finish, page_at  # noqa: E402
+from helpers import ARGS, BASE, check, finish, page_at  # noqa: E402
 
 PLACEMENTS = {"cabecalho", "topo", "preco-essencial", "preco-profissional", "preco-sob-medida", "final", "flutuante", "rodape"}
+ORIGEM = urlsplit(BASE)[:2]
 
 with sync_playwright() as p:
     browser = p.chromium.launch(args=ARGS)
     for largura in (1440, 390):
         context, page, errors = page_at(browser, largura, "?tier=estatico")
         externos = []
-        page.on("request", lambda r: externos.append(r.url) if "127.0.0.1" not in r.url else None)
+        page.on("request", lambda r: externos.append(r.url) if urlsplit(r.url)[:2] != ORIGEM else None)
         page.route("**/wa.me/**", lambda route: route.abort())
         page.wait_for_function("() => document.querySelectorAll('a[href*=\"wa.me\"]').length >= 8")
         info = page.evaluate(
@@ -22,7 +24,7 @@ with sync_playwright() as p:
               semAttr: [...document.querySelectorAll('a[href*="wa.me"]')].filter(a => !a.dataset.contact).length,
               usados: [...new Set([...document.querySelectorAll('a[href*="wa.me"]')].map(a => a.dataset.contact))],
               fbq: 'fbq' in window, gtag: 'gtag' in window, dl: 'dataLayer' in window,
-              scripts: [...document.scripts].map(s => s.src).filter(s => s && !s.includes('127.0.0.1')),
+              scripts: [...document.scripts].map(s => s.src).filter(s => s && new URL(s).origin !== location.origin),
             })"""
         )
         check(f"{largura}: há links do WhatsApp", info["n"] >= 8, info["n"])

@@ -1,8 +1,9 @@
 """Utilidades dos testes de navegador (scripts simples, sem pytest).
 Rodar cada teste: python -P tests-browser/test_X.py"""
+import os
 import sys
 
-BASE = "http://127.0.0.1:4180/"
+BASE = os.environ.get("ALCAVO_TEST_URL", "http://127.0.0.1:4180").rstrip("/") + "/"
 ARGS = ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"]
 _falhas = []
 
