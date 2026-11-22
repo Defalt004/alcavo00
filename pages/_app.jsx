@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import 'lenis/dist/lenis.css';
 import '../src/styles/base.css';
 import '../src/styles/door.css';
+import '../src/styles/sections.css';
 import { motionAllowed, reveal, startLenis } from '../src/lib/motion';
 
 export default function App({ Component, pageProps }) {

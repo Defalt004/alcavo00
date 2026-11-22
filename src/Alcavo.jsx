@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import Door from './sections/Door';
+import Demos from './sections/Demos';
 import { pickTier } from './lib/tier';
 import { detectEnv, forcedTier } from './lib/useTier';
 
@@ -14,10 +15,7 @@ export default function Alcavo() {
   return (
     <main>
       <Door tier={tier}>
-        {/* Provisório: a Task 5 troca pelo componente Demos, mantendo o id. */}
-        <section id="demonstracoes" className="secao-provisoria" aria-labelledby="demonstracoes-titulo">
-          <h2 id="demonstracoes-titulo">Demonstrações</h2>
-        </section>
+        <Demos />
       </Door>
     </main>
   );

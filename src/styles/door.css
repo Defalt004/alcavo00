@@ -258,12 +258,6 @@
   }
 }
 
-/* Seção provisória de demonstrações (a Task 5 troca pelo componente Demos, mantendo o id). */
-.secao-provisoria {
-  min-height: 60vh;
-  padding: 96px var(--gutter);
-}
-
 /* Celular: o arco fica embaixo do texto, inteiro na tela. */
 @media (max-width: 699px) {
   .site-header {
