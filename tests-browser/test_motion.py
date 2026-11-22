@@ -263,9 +263,21 @@ def test_selecao_automatica_com_sinais_limitados(browser):
         elif atual == esperado == 'leve':
             check(f'{nome}: rolagem nativa sem seção presa', page.locator('.pin-spacer, html.lenis').count() == 0)
             check(f'{nome}: arco começa fechado', page.locator('#topo').get_attribute('data-door-progress') == '0')
-            page.evaluate('() => window.scrollTo(0, innerHeight * 0.25)')
+            fechado = page.locator('.door-arch').bounding_box()
+            page.evaluate('() => window.scrollTo(0, 48)')
+            page.wait_for_function('() => scrollY === 48')
+            page.wait_for_function(DOIS_QUADROS)
+            abertura = float(page.locator('#topo').get_attribute('data-door-progress'))
+            durante = page.locator('.door-arch').bounding_box()
+            check(f'{nome}: abertura intermediária no primeiro trecho do gesto', 0 < abertura < 1, str(abertura))
+            check(f'{nome}: arco inteiro cresce enquanto está na tela', durante['width'] > fechado['width'] * 1.1 and
+                  durante['height'] >= fechado['height'] and durante['y'] < altura and durante['y'] + durante['height'] > 0,
+                  f'{fechado} -> {durante}')
+            if largura < 700:
+                botao = page.locator('.door-cta').bounding_box()
+                check(f'{nome}: o arco mantém espaço para o botão', durante['y'] >= botao['y'] + botao['height'])
+            page.evaluate('() => window.scrollTo(0, innerHeight * 0.4)')
             page.wait_for_function("() => document.querySelector('#topo').dataset.doorProgress === '1'")
-            page.wait_for_function("() => new DOMMatrix(getComputedStyle(document.querySelector('.door-way')).transform).a >= 1.54")
             check(f'{nome}: arco abre com a rolagem', True)
             check(f'{nome}: demonstrações seguem logo após o topo', page.evaluate(
                 """() => {

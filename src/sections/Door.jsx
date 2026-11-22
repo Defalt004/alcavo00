@@ -157,30 +157,64 @@ function setupCompleto({ section, stage, arch, inside, progress, hook }) {
   };
 }
 
-// Leve: uma mudança de estado abre o vão dentro da moldura. Topo e demos seguem a rolagem nativa.
-function setupLeve({ section, stage, progress, hook }) {
-  const abertura = () => stage.offsetHeight * 0.15;
-  let limite = abertura();
+// Leve: a moldura e o vão crescem desde o início do gesto. O topo continua no fluxo da página.
+function setupLeve({ section, stage, arch, progress, hook }) {
+  const way = arch.firstElementChild;
+  const cta = stage.querySelector('.door-cta');
+  const larguraExtra = 0.36;
+  let limite;
+  let alturaExtra;
+  let frame = 0;
+  let anterior = null;
+  const measure = () => {
+    limite = Math.max(1, Math.min(Math.round(stage.offsetHeight * 0.26), 190));
+    const { left, right, bottom } = arch.getBoundingClientRect();
+    const botao = cta.getBoundingClientRect();
+    const margem = (arch.offsetWidth * (1 + larguraExtra)) / 2;
+    const centro = (left + right) / 2;
+    const altura = arch.offsetHeight;
+    // O arco cresce a partir da base. Se estiver abaixo do botão, guarda espaço entre os dois.
+    const ladoALado = centro + margem <= botao.left || centro - margem >= botao.right;
+    const espaco = bottom - altura - botao.bottom - 12;
+    alturaExtra = ladoALado ? 0.44 : Math.max(0, Math.min(0.44, espaco / Math.max(1, altura)));
+  };
   const update = () => {
-    const p = window.scrollY >= limite ? 1 : 0;
-    if (p !== progress.current) {
-      progress.current = p;
-      section.dataset.doorProgress = String(p);
-    }
+    frame = 0;
+    const p = Math.max(0, Math.min(window.scrollY / limite, 1));
+    if (p === anterior) return;
+    anterior = p;
+    progress.current = p;
+    section.dataset.doorProgress = String(p);
+    // Começa mais rápido para o crescimento ficar visível enquanto o arco ainda está na tela.
+    const abertura = p * (2 - p);
+    arch.style.transform = `scale3d(${1 + larguraExtra * abertura}, ${1 + alturaExtra * abertura}, 1)`;
+    way.style.transform = `scale3d(${1 + 0.78 * abertura}, ${1 + 0.16 * abertura}, 1)`;
+  };
+  const onScroll = () => {
+    if (!frame) frame = requestAnimationFrame(update);
   };
   const onResize = () => {
-    limite = abertura();
+    measure();
+    anterior = null;
     hook.resizes += 1;
-    update();
+    onScroll();
   };
+  measure();
   update();
-  hook.goto = (p) => scrollToImmediate(p >= 1 ? Math.ceil(limite) : 0);
-  window.addEventListener('scroll', update, { passive: true });
+  hook.goto = (p) => scrollToImmediate(Math.round(p * limite));
+  window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', onResize);
+  const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(onResize) : null;
+  observer?.observe(cta.parentElement);
+  observer?.observe(arch);
   return () => {
-    window.removeEventListener('scroll', update);
+    cancelAnimationFrame(frame);
+    observer?.disconnect();
+    window.removeEventListener('scroll', onScroll);
     window.removeEventListener('resize', onResize);
     section.dataset.doorProgress = '1';
+    arch.style.transform = '';
+    way.style.transform = '';
   };
 }
 

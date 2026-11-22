@@ -1,7 +1,7 @@
 /*
  * Topo e porta. Sem data-tier (sem JavaScript) e em 'estatico' a porta já está aberta: o topo e as
  * demonstrações ficam um embaixo do outro, tudo visível. Em 'completo' o JavaScript
- * escreve o estado e o transform do arco. Em 'leve' só muda o estado fechado/aberto.
+ * escreve o estado e o transform do arco. Em 'leve' só transforma a moldura e o vão.
  * Só transform e opacity animam, com uma exceção do controlador (R10): o border-radius do arco.
  */
 .door {
@@ -193,14 +193,6 @@
 }
 .door[data-inside-off] .door-inside {
   pointer-events: none;
-}
-
-/* Leve: o vão se alarga dentro da moldura, com as demonstrações no fluxo normal. */
-.door[data-tier='leve'] .door-way {
-  transition: transform 400ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-.door[data-tier='leve'][data-door-progress='1'] .door-way {
-  transform: scale(1.55, 1.08);
 }
 
 /* Dica de rolagem (só no completo, no desktop). */

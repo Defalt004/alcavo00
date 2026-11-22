@@ -272,7 +272,7 @@ def test_topo_cabe_em_tela_baixa_e_larga(browser):
             context.close()
 
 
-def test_leve_abre_com_transicao(browser):
+def test_leve_abre_com_rolagem(browser):
     context, page, errors = abrir(browser, 1440, "?tier=leve", **MOVIMENTO)
     page.wait_for_function("() => document.querySelector('#topo').dataset.tier === 'leve'")
     check("leve: sem .pin-spacer", page.locator(".pin-spacer").count() == 0)
@@ -280,11 +280,12 @@ def test_leve_abre_com_transicao(browser):
     check("leve: demonstrações visíveis desde o início", page.evaluate(OPACIDADE, "#demonstracoes") > 0.95)
     vao = "() => document.querySelector('.door-way').getBoundingClientRect().width"
     fechado = page.evaluate(vao)
-    page.evaluate("() => window.scrollTo(0, innerHeight * 0.2)")
+    page.evaluate("() => window.__door.goto(0.5)")
+    page.wait_for_function("() => window.__door.progress > 0.4 && window.__door.progress < 0.6")
+    parcial = page.evaluate(vao)
+    page.evaluate("() => window.__door.goto(1)")
     page.wait_for_function("() => window.__door.progress === 1")
-    page.wait_for_function(f"(w) => ({vao})() > w * 1.5", arg=fechado)
-    check("leve: abertura alarga o vão, com transição CSS", page.locator(".door-way").evaluate(
-        "(el) => getComputedStyle(el).transitionDuration !== '0s'"))
+    check("leve: o vão cresce progressivamente", fechado < parcial < page.evaluate(vao))
     page.reload(wait_until="load")
     page.wait_for_function("() => window.__door?.progress === 1")
     check("leve: recarregar preserva rolagem e conteúdo", page.evaluate(OPACIDADE, "#demonstracoes") > 0.95)
@@ -309,7 +310,7 @@ if __name__ == "__main__":
             test_sem_rolagem_horizontal,
             test_arco_inteiro_no_celular,
             test_topo_cabe_em_tela_baixa_e_larga,
-            test_leve_abre_com_transicao,
+            test_leve_abre_com_rolagem,
         ):
             try:
                 teste(browser)
