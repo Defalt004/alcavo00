@@ -282,6 +282,12 @@
 .plano-exemplo-seg {
   color: var(--cinza-azulado);
 }
+.plano-valor-texto {
+  font-size: 22px;
+  line-height: 1.25;
+  letter-spacing: 0;
+  white-space: normal;
+}
 .plano-demo {
   flex-basis: 100%;
   display: inline-flex;

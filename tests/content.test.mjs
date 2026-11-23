@@ -2,9 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { hero, demos, potencial, passos, planos, faq, chamadaFinal } from '../src/content.js';
 
-test('três planos com os valores do spec', () => {
+test('três planos: 1200, 2600 e sob medida a combinar', () => {
   assert.deepEqual(planos.map(p => [p.id, p.preco, p.destaque]),
-    [['essencial', 1490, false], ['profissional', 2990, true], ['sob-medida', 6990, false]]);
+    [['essencial', 1200, false], ['profissional', 2600, true], ['sob-medida', null, false]]);
+  assert.match(planos.find(p => p.id === 'sob-medida').precoTexto, /combinar/);
 });
 test('demos: quatro no ar e o site01 pendente', () => {
   assert.deepEqual(demos.filter(d => !d.pendente).map(d => d.url), [

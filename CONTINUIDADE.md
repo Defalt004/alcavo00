@@ -55,7 +55,7 @@ Antes de publicar uma versão do Site05, sirva o `dist/` gerado pelo build de pr
 
 - **WhatsApp como único destino.** O público é de negócio local e o tráfego pago leva a conversa; cada botão tem mensagem própria.
 - **Demos como "demonstração" de negócios fictícios.** Ainda não há clientes; sem depoimentos nem números inventados.
-- **Faixas "a partir de" R$ 1.490, R$ 2.990 e R$ 6.990.** Proposta do agente; o Nicolas pode ajustar (a confirmar).
+- **Faixas "a partir de" R$ 1.200 (Essencial) e R$ 2.600 (Profissional); Sob medida com "A combinar, conforme o projeto".** Decisão do Nicolas em 23/11/2026, que substituiu as propostas anteriores (R$ 1.490, R$ 2.990 e R$ 6.990). Não há mais valor fixo no Sob medida, pois cada projeto grande é combinado.
 - **Manutenção e ajustes mensais deliberadamente fora da página.** Decisão de não prometer o que ainda não foi definido.
 - **Prazo de 2 a 4 dias** (a confirmar se mantém).
 - **Indexação liberada (sem `noindex`, exceto na 404).** O objetivo é aparecer no Google; o cadastro no Search Console só o Nicolas pode fazer.

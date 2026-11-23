@@ -120,7 +120,7 @@ def test_precos(browser):
     cards = page.locator("#precos article.plano")
     check("3 cartões de plano", cards.count() == 3, str(cards.count()))
     textos = [" ".join(cards.nth(i).text_content().split()) for i in range(cards.count())]
-    for i, valor in enumerate(["a partir de R$ 1.490", "a partir de R$ 2.990", "a partir de R$ 6.990"]):
+    for i, valor in enumerate(["a partir de R$ 1.200", "a partir de R$ 2.600", "A combinar, conforme o projeto"]):
         check(f"cartão {i}: '{valor}'", i < len(textos) and valor in textos[i], textos[i][:80] if i < len(textos) else "")
     destaque = page.locator("#precos [data-destaque]")
     check("só um [data-destaque]", destaque.count() == 1, str(destaque.count()))
@@ -147,7 +147,7 @@ def test_precos(browser):
     # Exemplos: links para os demos; o site01 pendente fica sem link.
     esperados = [
         ["https://vespera-skin-lab.vercel.app/"],
-        ["https://site03-confete.vercel.app/"],
+        ["https://site03-confete.vercel.app/", "https://dentista-pied.vercel.app/"],
         ["https://lustro-seven.vercel.app/"],
     ]
     for i in range(cards.count()):
@@ -171,10 +171,10 @@ def test_precos(browser):
             check("Essencial: Véspera primeiro, com link", "Véspera Skin Lab" in exs.nth(0).text_content() and exs.nth(0).locator("a.plano-demo").count() == 1)
             check("Essencial: pendente depois, sem link", exs.nth(1).locator("a").count() == 0)
         check("Essencial: rótulo Exemplos", "Exemplos" in textos[0])
-        check("Profissional: um exemplo (Confete)", cards.nth(1).locator("li.plano-exemplo").count() == 1 and "Confete" in textos[1])
+        check("Profissional: dois exemplos (Confete e Ana & Lucas)", cards.nth(1).locator("li.plano-exemplo").count() == 2 and "Confete" in textos[1] and "Ana & Lucas" in textos[1])
         check("Profissional: sem Véspera nem agenda", "Véspera" not in textos[1] and "agenda" not in textos[1].lower())
         rotulo = cards.nth(1).locator(".plano-exemplos .secao-rotulo").text_content().strip()
-        check("Profissional: rótulo Exemplo (singular)", rotulo == "Exemplo", rotulo)
+        check("Profissional: rótulo Exemplos (plural)", rotulo == "Exemplos", rotulo)
         check("Sob medida: um exemplo (LUSTRO)", cards.nth(2).locator("li.plano-exemplo").count() == 1)
         alvo = cards.nth(0).locator("a.plano-demo").first.bounding_box()
         check("Essencial: alvo do link com 44 px", alvo is not None and alvo["height"] >= 43.5, str(alvo))

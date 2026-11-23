@@ -45,8 +45,14 @@ export default function Precos() {
                 {p.destaque && <p className="plano-selo">Recomendado</p>}
                 <h3 id={`plano-${p.id}`}>{p.nome}</h3>
                 <p className="plano-preco">
-                  <span className="plano-de">a partir de</span>{' '}
-                  <span className="plano-valor">R$ {p.preco.toLocaleString('pt-BR')}</span>
+                  {p.preco == null ? (
+                    <span className="plano-valor plano-valor-texto">{p.precoTexto}</span>
+                  ) : (
+                    <>
+                      <span className="plano-de">a partir de</span>{' '}
+                      <span className="plano-valor">R$ {p.preco.toLocaleString('pt-BR')}</span>
+                    </>
+                  )}
                 </p>
                 <ul className="plano-itens">
                   {p.itens.map((item) => (

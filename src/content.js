@@ -99,7 +99,7 @@ export const planos = [
   {
     id: 'essencial',
     nome: 'Essencial',
-    preco: 1490,
+    preco: 1200,
     itens: ['Página única', 'Fotos do seu negócio', 'Animação leve', 'Botão de WhatsApp'],
     exemplos: ['vespera', 'site01'],
     destaque: false,
@@ -108,7 +108,7 @@ export const planos = [
   {
     id: 'profissional',
     nome: 'Profissional',
-    preco: 2990,
+    preco: 2600,
     itens: [
       'Tudo do Essencial',
       'Interações próprias, como o orçamento montável',
@@ -121,7 +121,8 @@ export const planos = [
   {
     id: 'sob-medida',
     nome: 'Sob medida',
-    preco: 6990,
+    preco: null,
+    precoTexto: 'A combinar, conforme o projeto',
     itens: [
       'Tudo do Profissional',
       'Cena animada pela rolagem',
