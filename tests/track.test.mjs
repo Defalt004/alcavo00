@@ -11,8 +11,8 @@ afterEach(() => {
   delete globalThis.window;
 });
 
-test('configuração padrão está desligada', () => {
-  assert.deepEqual(tracking, vazio);
+test('configuração padrão: Pixel da Meta ligado, tag do Google desligada', () => {
+  assert.deepEqual(tracking, { metaPixelId: '1449004620726379', googleTagId: '', googleConversionLabel: '' });
 });
 
 test('buildCsp sem IDs não cita facebook nem google', () => {

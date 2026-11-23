@@ -42,14 +42,16 @@ async function loadDirectory(folder = '', prefix = '/') {
         const scriptHashes = Array.from(html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi))
           .filter(match => !/\bsrc\s*=/i.test(match[1]) && match[2])
           .map(match => "'sha256-" + createHash('sha256').update(match[2]).digest('base64') + "'");
+        // Pixel da Meta: libera o mesmo domínio que scripts/gen-vercel.mjs (src/lib/csp.js) libera em produção.
+        const pixel = html.includes('connect.facebook.net');
         record.csp = [
           "default-src 'self'",
-          ["script-src 'self' 'wasm-unsafe-eval'", ...new Set(scriptHashes)].join(' '),
+          ["script-src 'self' 'wasm-unsafe-eval'", ...new Set(scriptHashes), ...(pixel ? ['https://connect.facebook.net'] : [])].join(' '),
           "script-src-attr 'none'",
           "style-src 'self' 'unsafe-inline'",
-          "img-src 'self' data: blob:",
+          ["img-src 'self' data: blob:", ...(pixel ? ['https://www.facebook.com'] : [])].join(' '),
           "worker-src 'self' blob:",
-          "connect-src 'self' blob: data:",
+          ["connect-src 'self' blob: data:", ...(pixel ? ['https://www.facebook.com'] : [])].join(' '),
           "base-uri 'none'",
           "object-src 'none'",
           "frame-ancestors 'none'",

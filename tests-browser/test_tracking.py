@@ -30,14 +30,15 @@ with sync_playwright() as p:
         check(f"{largura}: há links do WhatsApp", info["n"] >= 8, info["n"])
         check(f"{largura}: todo link tem data-contact", info["semAttr"] == 0, info["semAttr"])
         check(f"{largura}: placements válidos", set(info["usados"]) <= PLACEMENTS and len(info["usados"]) == 8, info["usados"])
-        check(f"{largura}: sem fbq, gtag nem dataLayer", not (info["fbq"] or info["gtag"] or info["dl"]), info)
-        check(f"{largura}: sem script externo", info["scripts"] == [], info["scripts"])
+        check(f"{largura}: fbq presente, gtag e dataLayer ausentes", info["fbq"] and not (info["gtag"] or info["dl"]), info)
+        check(f"{largura}: só scripts do Pixel da Meta são externos", info["scripts"] and all(urlsplit(s).hostname == "connect.facebook.net" for s in info["scripts"]) and any("fbevents.js" in s for s in info["scripts"]), info["scripts"])
         # clica em cada link (força o clique por script, pois alguns ficam fora da tela ou ocultos)
         total = page.locator('a[href*="wa.me"]').count()
         for i in range(total):
             page.locator('a[href*="wa.me"]').nth(i).evaluate("a => a.dispatchEvent(new MouseEvent('click', {bubbles: true, cancelable: true}))")
         page.wait_for_function("() => document.readyState === 'complete'")
-        check(f"{largura}: cliques não geram requisição externa", externos == [], externos)
+        # o Pixel envia o evento Contact para o Facebook; qualquer outra origem externa é erro
+        check(f"{largura}: cliques só enviam dados ao Facebook", all(urlsplit(u).hostname.endswith("facebook.com") for u in externos), externos)
         check(f"{largura}: sem erros de página", errors == [], errors)
         context.close()
     browser.close()
