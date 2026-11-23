@@ -164,13 +164,10 @@ def test_precos(browser):
                 and "noreferrer" in (a.get_attribute("rel") or ""),
             )
     if cards.count():
-        check("Essencial lista o exemplo pendente", "Negócio local" in textos[0])
+        check("Essencial sem site01 em breve", "Negócio local" not in textos[0] and "em breve" not in textos[0].lower())
         exs = cards.nth(0).locator("li.plano-exemplo")
-        check("Essencial: dois exemplos (Véspera e site01 pendente)", exs.count() == 2, str(exs.count()))
-        if exs.count() == 2:
-            check("Essencial: Véspera primeiro, com link", "Véspera Skin Lab" in exs.nth(0).text_content() and exs.nth(0).locator("a.plano-demo").count() == 1)
-            check("Essencial: pendente depois, sem link", exs.nth(1).locator("a").count() == 0)
-        check("Essencial: rótulo Exemplos", "Exemplos" in textos[0])
+        check("Essencial: um exemplo (Véspera, com link)", exs.count() == 1 and "Véspera Skin Lab" in exs.nth(0).text_content() and exs.nth(0).locator("a.plano-demo").count() == 1, str(exs.count()))
+        check("Essencial: rótulo Exemplo (singular)", cards.nth(0).locator(".plano-exemplos .secao-rotulo").text_content().strip() == "Exemplo")
         check("Profissional: dois exemplos (Confete e Ana & Lucas)", cards.nth(1).locator("li.plano-exemplo").count() == 2 and "Confete" in textos[1] and "Ana & Lucas" in textos[1])
         check("Profissional: sem Véspera nem agenda", "Véspera" not in textos[1] and "agenda" not in textos[1].lower())
         rotulo = cards.nth(1).locator(".plano-exemplos .secao-rotulo").text_content().strip()

@@ -9,7 +9,7 @@ Use a skill `ler-cerebro` para ler e atualizar o acompanhamento em `D:\Cerebro N
 - A correção da porta foi concluída em `2ab06d9`. A produção usa [alcav.vercel.app](https://alcav.vercel.app/) desde `94e0ade`. Consulte `origin/main` e a Vercel para identificar a versão publicada mais recente.
 - A URL normal usa o modo completo em desktop e celular quando o movimento está permitido. `prefers-reduced-motion` seleciona o modo estático. Os níveis forçados com `?tier=` servem para teste.
 - Nesta pasta, a linha de trabalho é `construcao`. Confira `git status --short --branch` e `git log -5 --oneline --decorate` antes de editar. O `main` local ainda aponta para o planejamento inicial.
-- A publicação incluiu o espaço **Em breve** do site01 por decisão do Nicolas. A próxima mudança nessa demonstração começa quando houver uma URL própria para o site01 reformado. Trate a reforma como projeto separado.
+- Em 23/11/2026 Nicolas removeu o espaço **Em breve** do site01 (seção de demonstrações e Essencial). A reforma do site01 volta à landing quando houver URL própria. Trate a reforma como projeto separado.
 - Para testar no Windows, abra `Abrir Site05.cmd`. Qualquer novo push ou deploy exige um pedido do Nicolas para essa publicação.
 
 @CONTINUIDADE.md

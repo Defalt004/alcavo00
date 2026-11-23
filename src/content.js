@@ -44,15 +44,6 @@ export const demos = [
     imagem: '/demos/ana-lucas.webp',
     pendente: false,
   },
-  {
-    id: 'site01',
-    nome: 'Negócio local (em breve)',
-    segmento: 'Página única',
-    destaque: 'Uma página só, com fotos e animação leve.',
-    url: null,
-    imagem: '/demos/site01-pendente.webp',
-    pendente: true,
-  },
 ];
 
 export const potencial = {
@@ -101,7 +92,7 @@ export const planos = [
     nome: 'Essencial',
     preco: 1200,
     itens: ['Página única', 'Fotos do seu negócio', 'Animação leve', 'Botão de WhatsApp'],
-    exemplos: ['vespera', 'site01'],
+    exemplos: ['vespera'],
     destaque: false,
     placement: 'preco-essencial',
   },

@@ -4,7 +4,7 @@
 
 ## Estado atual
 
-Construída e revisada na branch `construcao`. A rodada final da transição da porta foi concluída em 22/11/2026. A URL de produção é [alcav.vercel.app](https://alcav.vercel.app/). O endereço antigo redireciona para ela. A versão completa inclui o espaço "Em breve" do site01 no Essencial. Véspera Skin Lab é a demonstração disponível nesse plano. A reforma do site01 segue como trabalho separado.
+Construída e revisada na branch `construcao`. A rodada final da transição da porta foi concluída em 22/11/2026. A URL de produção é [alcav.vercel.app](https://alcav.vercel.app/). O endereço antigo redireciona para ela. Em 23/11/2026 Nicolas removeu o espaço "Em breve" do site01: a seção de demonstrações mostra só os sites prontos, e o Essencial lista só a Véspera Skin Lab. A reforma do site01 segue como trabalho separado e volta à landing quando tiver URL própria.
 
 **Acompanhamento.** O vault `D:\Cerebro Nicolas\Projetos\Site05` é a referência para o estado, as decisões, os resultados e as pendências. Este arquivo fica com o repasse técnico para quem abre o repositório. Use a skill `ler-cerebro` para atualizar o vault no projeto certo.
 
@@ -41,7 +41,7 @@ Antes de publicar uma versão do Site05, sirva o `dist/` gerado pelo build de pr
 
 - **Porta (hero):** palco fixo em Tinta com o arco âmbar do logo; ao rolar, o arco cresce e abre, revelando as demonstrações. Três níveis (completo, leve, estático) e estado puro do progresso em `src/lib/door.js`.
   - No `completo`, a seção inteira fica fixa por **220%** da altura da tela. As demonstrações aparecem dentro do vão (progresso de 0,46 a 0,58), crescem com ele e aceleram na subida final. No `leve`, o vão do arco se alarga uma vez com CSS e as demonstrações seguem visíveis na rolagem nativa. A varredura de `tests-browser/test_door_flow.py` cobre os três níveis em 1920×920, 1440×900, 1280×600 e 390×844.
-- **Demonstrações:** LUSTRO, Véspera Skin Lab e Confete, mais um espaço "Em breve" (negócio local). Todas com o rótulo "Demonstração".
+- **Demonstrações:** LUSTRO, Véspera Skin Lab, Confete e Ana & Lucas Odontologia. Todas com o rótulo "Demonstração". Sem espaço "Em breve" (decisão de Nicolas, 23/11/2026).
 - **O que um site bem feito muda:** quatro benefícios.
 - **Como funciona:** três passos (WhatsApp, criação e publicação, clientes quando quiser).
 - **Preços:** três faixas, Essencial, Profissional (selo "Recomendado") e Sob medida. Exemplos por faixa (decisão do Nicolas, 22/11/2026): Essencial = Véspera Skin Lab (demo no ar) e o espaço reservado do site01 (sem link); Profissional = Confete; Sob medida = LUSTRO. O item do Profissional passou a "Interações próprias, como o orçamento montável" (a agenda da Véspera agora pertence a um exemplo do Essencial). Os itens do Essencial seguem como estavam: o Nicolas decide o texto, pois a Véspera tem agenda simulada.
@@ -67,7 +67,7 @@ Antes de publicar uma versão do Site05, sirva o `dist/` gerado pelo build de pr
 
 ## Pendências
 
-1. **Reforma do site01 como negócio local fictício** (projeto separado): substituir o espaço "Em breve" pelo novo exemplo quando estiver disponível.
+1. **Reforma do site01 como negócio local fictício** (projeto separado): quando tiver URL própria, incluir a demonstração na seção e no Essencial (conteúdo, imagem em `public/demos/` e testes).
 2. Link do Instagram no rodapé, quando existir.
 3. IDs do Pixel da Meta e da tag do Google (e a nota de CSP acima).
 4. Cadastro no Google Search Console (somente o Nicolas).
@@ -77,7 +77,6 @@ Antes de publicar uma versão do Site05, sirva o `dist/` gerado pelo build de pr
 
 Publicação e medição
 - Ao ligar a tag do Google, revisar as origens de conversão na CSP de `src/lib/csp.js` e testar com a configuração ativa. `tests/track.test.mjs` já cobre a ausência de rótulo de conversão e a execução de `gtag` quando `fbq` lança erro.
-- O card Essencial mantém o espaço "Em breve" da futura demonstração do site01, conforme autorização de publicação de 22/11/2026.
 - A CSP de produção (`vercel.json`, gerada por `src/lib/csp.js`; hoje `script-src 'self'`, sem `unsafe-inline` com a medição desligada) difere da CSP do servidor local (`scripts/serve.mjs`, que usa hashes e `wasm-unsafe-eval`). `tests-browser/test_csp.py` carrega a página com a política real de produção e confere que não há violações; ao ligar a medição, rodar de novo.
 - Clique do meio (`auxclick`) nos links de WhatsApp não é medido (decisão de produto).
 
