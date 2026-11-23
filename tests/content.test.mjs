@@ -6,15 +6,15 @@ test('três planos com os valores do spec', () => {
   assert.deepEqual(planos.map(p => [p.id, p.preco, p.destaque]),
     [['essencial', 1490, false], ['profissional', 2990, true], ['sob-medida', 6990, false]]);
 });
-test('demos: três no ar e o site01 pendente', () => {
+test('demos: quatro no ar e o site01 pendente', () => {
   assert.deepEqual(demos.filter(d => !d.pendente).map(d => d.url), [
-    'https://lustro-seven.vercel.app/', 'https://vespera-skin-lab.vercel.app/', 'https://site03-confete.vercel.app/']);
+    'https://lustro-seven.vercel.app/', 'https://vespera-skin-lab.vercel.app/', 'https://site03-confete.vercel.app/', 'https://dentista-pied.vercel.app/']);
   assert.equal(demos.find(d => d.pendente).url, null);
 });
 test('exemplos dos planos apontam para ids de demos existentes', () => {
   const ids = demos.map(d => d.id);
-  assert.deepEqual(ids, ['lustro', 'vespera', 'confete', 'site01']);
-  assert.deepEqual(planos.map(p => p.exemplos), [['vespera', 'site01'], ['confete'], ['lustro']]);
+  assert.deepEqual(ids, ['lustro', 'vespera', 'confete', 'ana-lucas', 'site01']);
+  assert.deepEqual(planos.map(p => p.exemplos), [['vespera', 'site01'], ['confete', 'ana-lucas'], ['lustro']]);
   const profissional = planos.find(p => p.id === 'profissional');
   assert.ok(!profissional.itens.some(i => /agenda/i.test(i)), 'Profissional não cita agenda');
   assert.ok(profissional.itens.includes('Interações próprias, como o orçamento montável'));

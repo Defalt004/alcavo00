@@ -19,6 +19,7 @@ SITES = {
     "lustro": "https://lustro-seven.vercel.app/?tier=estatico",
     "vespera": "https://vespera-skin-lab.vercel.app/",
     "confete": "https://site03-confete.vercel.app/",
+    "ana-lucas": "https://dentista-pied.vercel.app/?tier=leve",
 }
 
 
