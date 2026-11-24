@@ -12,7 +12,7 @@ afterEach(() => {
 });
 
 test('configuração padrão: Pixel da Meta ligado, tag do Google desligada', () => {
-  assert.deepEqual(tracking, { metaPixelId: '1449004620726379', googleTagId: '', googleConversionLabel: '' });
+  assert.deepEqual(tracking, { metaPixelId: '1019266007192098', googleTagId: '', googleConversionLabel: '' });
 });
 
 test('buildCsp sem IDs não cita facebook nem google', () => {
