@@ -17,7 +17,7 @@ export default function Demos() {
                 <img
                   src={d.imagem}
                   width="1200"
-                  height="750"
+                  height={d.alturaImagem ?? 750}
                   loading={i < 2 ? undefined : 'lazy'}
                   decoding="async"
                   alt={

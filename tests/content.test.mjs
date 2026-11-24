@@ -4,7 +4,7 @@ import { hero, demos, potencial, passos, planos, faq, chamadaFinal } from '../sr
 
 test('três planos: 1200, 2600 e sob medida a combinar', () => {
   assert.deepEqual(planos.map(p => [p.id, p.preco, p.destaque]),
-    [['essencial', 1200, false], ['profissional', 2600, true], ['sob-medida', null, false]]);
+    [['essencial', 1400, false], ['profissional', 2600, true], ['sob-medida', null, false]]);
   assert.match(planos.find(p => p.id === 'sob-medida').precoTexto, /combinar/);
 });
 test('demos: quatro sites prontos, sem espaço em breve', () => {
@@ -15,14 +15,14 @@ test('demos: quatro sites prontos, sem espaço em breve', () => {
 test('exemplos dos planos apontam para ids de demos existentes', () => {
   const ids = demos.map(d => d.id);
   assert.deepEqual(ids, ['lustro', 'vespera', 'confete', 'ana-lucas']);
-  assert.deepEqual(planos.map(p => p.exemplos), [['vespera'], ['confete', 'ana-lucas'], ['lustro']]);
+  assert.deepEqual(planos.map(p => p.exemplos), [['vespera'], ['confete', 'ana-lucas'], []]);
   const profissional = planos.find(p => p.id === 'profissional');
   assert.ok(!profissional.itens.some(i => /agenda/i.test(i)), 'Profissional não cita agenda');
   assert.ok(profissional.itens.includes('Interações próprias, como o orçamento montável'));
   for (const p of planos) for (const e of p.exemplos) assert.ok(ids.includes(e), e);
 });
 test('FAQ com as respostas do Nicolas', () => {
-  assert.equal(faq.length, 5);
+  assert.equal(faq.length, 7);
   assert.match(faq.find(f => /Quanto tempo/.test(f.pergunta)).resposta, /2 a 4 dias/);
   assert.match(faq.find(f => /fotos/.test(f.pergunta)).resposta, /ilustrativas/);
 });

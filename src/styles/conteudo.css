@@ -251,6 +251,51 @@
   border-left: 2px solid var(--tinta);
   transform: rotate(-45deg);
 }
+/* Sem exemplos (Sob medida): o botão continua no pé do cartão. */
+.plano-itens:last-of-type + .plano-cta {
+  margin-top: auto;
+}
+.plano-parcela {
+  margin: -14px 0 24px;
+  font-weight: 700;
+  color: var(--tinta);
+}
+/* Faixa de confiança: bloco Tinta com ícones Âmbar (Âmbar só sobre Tinta). */
+.confianca {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 28px 24px;
+  margin: 56px 0 0;
+  padding: 36px 32px;
+  border-radius: 16px;
+  background: var(--tinta);
+  box-shadow: 0 28px 56px -32px rgba(16, 38, 46, 0.6);
+  list-style: none;
+}
+.confianca-item {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+.confianca-icone {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgba(227, 160, 47, 0.14);
+  color: var(--ambar);
+}
+.confianca-titulo {
+  margin: 0 0 4px;
+  font-weight: 700;
+  color: var(--creme);
+}
+.confianca-texto {
+  margin: 0;
+  color: rgba(247, 241, 229, 0.78);
+}
 /* Exemplos e botão vão para o pé do cartão: ficam alinhados entre os três. */
 .plano-exemplos {
   margin-top: auto;

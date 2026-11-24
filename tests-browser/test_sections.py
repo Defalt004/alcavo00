@@ -120,7 +120,7 @@ def test_precos(browser):
     cards = page.locator("#precos article.plano")
     check("3 cartões de plano", cards.count() == 3, str(cards.count()))
     textos = [" ".join(cards.nth(i).text_content().split()) for i in range(cards.count())]
-    for i, valor in enumerate(["a partir de R$ 1.200", "a partir de R$ 2.600", "A combinar, conforme o projeto"]):
+    for i, valor in enumerate(["a partir de R$ 1.400", "a partir de R$ 2.600", "A combinar, conforme o projeto"]):
         check(f"cartão {i}: '{valor}'", i < len(textos) and valor in textos[i], textos[i][:80] if i < len(textos) else "")
     destaque = page.locator("#precos [data-destaque]")
     check("só um [data-destaque]", destaque.count() == 1, str(destaque.count()))
@@ -148,7 +148,7 @@ def test_precos(browser):
     esperados = [
         ["https://vespera-skin-lab.vercel.app/"],
         ["https://site03-confete.vercel.app/", "https://dentista-pied.vercel.app/"],
-        ["https://lustro-seven.vercel.app/"],
+        [],
     ]
     for i in range(cards.count()):
         links = cards.nth(i).locator("a.plano-demo")
@@ -172,7 +172,10 @@ def test_precos(browser):
         check("Profissional: sem Véspera nem agenda", "Véspera" not in textos[1] and "agenda" not in textos[1].lower())
         rotulo = cards.nth(1).locator(".plano-exemplos .secao-rotulo").text_content().strip()
         check("Profissional: rótulo Exemplos (plural)", rotulo == "Exemplos", rotulo)
-        check("Sob medida: um exemplo (LUSTRO)", cards.nth(2).locator("li.plano-exemplo").count() == 1)
+        check("Sob medida: sem exemplos (decisão do Nicolas, 24/11/2026)", cards.nth(2).locator("li.plano-exemplo").count() == 0)
+        parcelas = [cards.nth(i).locator(".plano-parcela").text_content().strip() for i in range(3)]
+        check("parcelas: 5x, 10x sem juros e a consultar", parcelas == ["ou em até 5x sem juros", "ou em até 10x sem juros", "Parcelamento a consultar"], str(parcelas))
+        check("faixa de confiança com 4 selos", page.locator(".confianca-item").count() == 4)
         alvo = cards.nth(0).locator("a.plano-demo").first.bounding_box()
         check("Essencial: alvo do link com 44 px", alvo is not None and alvo["height"] >= 43.5, str(alvo))
     corpo = page.evaluate("() => document.body.innerText.toLowerCase()")
@@ -226,7 +229,7 @@ def test_ambar_nunca_texto_no_claro(browser):
 def test_faq_sem_js(browser):
     context, page, errors = abrir_sem_js(browser)
     itens = page.locator("#duvidas details")
-    check("5 perguntas em <details>", itens.count() == 5, str(itens.count()))
+    check("7 perguntas em <details>", itens.count() == 7, str(itens.count()))
     alvo = page.locator("#duvidas details", has_text="Quanto tempo leva")
     resposta = alvo.locator("p", has_text="2 a 4 dias")
     check("resposta fechada no início", not resposta.is_visible())

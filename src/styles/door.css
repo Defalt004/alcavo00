@@ -1,7 +1,8 @@
 /*
  * Topo e porta. Sem data-tier (sem JavaScript) e em 'estatico' a porta já está aberta: o topo e as
  * demonstrações ficam um embaixo do outro, tudo visível. Em 'completo' o JavaScript
- * escreve o estado e o transform do arco. Em 'leve' só transforma a moldura e o vão.
+ * escreve o estado e o transform do arco. Em 'leve' (toque) a seção é fixada por CSS e o navegador
+ * anima as mesmas peças com a rolagem (amostras de doorState em lib/doorFrames.js).
  * Só transform e opacity animam, com uma exceção do controlador (R10): o border-radius do arco.
  */
 .door {
@@ -11,6 +12,11 @@
   --inside: 1;
   --gutter: clamp(16px, 5.5vw, 80px);
   position: relative;
+}
+
+/* O envoltório só vale no leve (fixação). Nos demais níveis não participa do layout. */
+.door-unit {
+  display: contents;
 }
 
 /* Palco do topo: Tinta, uma tela. */
@@ -32,9 +38,11 @@
 .door[data-tier='completo'] .door-stage {
   height: 100vh;
 }
+/* Leve: o palco é tão alto quanto a janela com a barra do navegador recolhida (lvh), para não abrir
+   faixa clara embaixo enquanto a seção está fixa. A moldura (conteúdo e arco) segue em svh. */
 .door[data-tier='leve'] .door-stage {
   height: 100vh;
-  height: 100svh;
+  height: 100lvh;
 }
 /* O conteúdo cabe na tela pequena do celular (com a barra de endereço aberta). */
 .door[data-tier='completo'] .door-frame,
@@ -175,45 +183,54 @@
   opacity: var(--hero-text);
   transform: translate3d(0, calc((1 - var(--hero-text)) * -32px), 0);
 }
-.door[data-tier='leve'] .door-hero:not(:focus-within) {
-  opacity: var(--hero-text);
+/* Leve (toque): a seção fica fixa por 220% da altura da tela (sticky) e o navegador anima as peças
+   junto com a rolagem. Os @keyframes porta-* são gerados por JavaScript (lib/doorFrames.js) a partir
+   de doorState, os mesmos valores do completo. Fora do leve o envoltório não existe no layout. */
+.door[data-tier='leve'] .door-unit {
+  display: block;
+  position: sticky;
+  top: 0;
 }
-.door[data-tier='leve'] .demos {
-  padding-top: clamp(40px, 8svh, 70px);
+.door[data-tier='leve']::after {
+  content: '';
+  display: block;
+  height: var(--porta-distancia, 0px);
 }
-.door[data-door-driver='scroll-css'] :is(.door-arch, .door-way, .door-hero:not(:focus-within)) {
+.door[data-tier='leve'] .door-inside {
+  position: relative;
+  z-index: 2;
+  margin-top: -100vh;
+  margin-top: -100lvh;
+  transform-origin: 50% 0;
+}
+.door[data-door-driver='scroll-css'] :is(.door-arch, .door-way, .door-hero:not(:focus-within), .site-header, .door-inside) {
   animation-duration: auto;
   animation-timing-function: linear;
   animation-fill-mode: both;
   animation-timeline: scroll(root block);
   animation-range: 0px var(--porta-distancia);
 }
-.door[data-door-driver='scroll-css'] :is(.door-arch, .door-way) {
-  animation-name: porta-leve-geometria;
+.door[data-door-driver='scroll-css'] .door-arch {
+  animation-name: porta-arco;
+}
+.door[data-door-driver='scroll-css'] .door-way {
+  animation-name: porta-vao;
 }
 .door[data-door-driver='scroll-css'] .door-hero:not(:focus-within) {
-  animation-name: porta-leve-texto;
+  animation-name: porta-texto;
 }
-.door[data-door-driver='transicao'] :is(.door-arch, .door-way) {
-  transition: transform 160ms ease-out;
+.door[data-door-driver='scroll-css'] .site-header {
+  animation-name: porta-cabecalho;
 }
-.door[data-door-driver='transicao'] .door-hero {
-  transition: opacity 160ms linear;
+.door[data-door-driver='scroll-css'] .door-inside {
+  animation-name: porta-dentro;
 }
-@keyframes porta-leve-geometria {
-  0% { transform: var(--porta-0); }
-  8% { transform: var(--porta-8); }
-  20% { transform: var(--porta-20); }
-  38% { transform: var(--porta-38); }
-  56% { transform: var(--porta-56); }
-  72% { transform: var(--porta-72); }
-  86% { transform: var(--porta-86); }
-  94% { transform: var(--porta-94); }
-  100% { transform: var(--porta-100); }
+/* Sem scroll timeline: o JavaScript escolhe a amostra mais próxima e a transição suaviza a troca. */
+.door[data-door-driver='transicao'] :is(.door-arch, .door-way, .door-inside) {
+  transition: transform 160ms ease-out, border-radius 160ms ease-out, opacity 160ms linear;
 }
-@keyframes porta-leve-texto {
-  0%, 20% { opacity: 1; }
-  56%, 100% { opacity: 0; }
+.door[data-door-driver='transicao'] :is(.door-hero, .site-header) {
+  transition: transform 160ms ease-out, opacity 160ms linear;
 }
 .door[data-tier='completo'] .site-header,
 .door[data-tier='completo'] .door-hint {

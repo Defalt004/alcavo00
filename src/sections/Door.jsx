@@ -7,6 +7,7 @@ import { hero } from '../content';
 import { contactHref } from '../lib/whatsapp';
 import { doorState } from '../lib/door';
 import { archTransform, doorway, insideFit } from '../lib/archZoom';
+import { doorFrames, framesCss, INTERVALOS, SUBIDA, TRAVA } from '../lib/doorFrames';
 import { forcedTier } from '../lib/useTier';
 import { keepScrollOnReload, scrollToImmediate } from '../lib/motion';
 
@@ -14,7 +15,8 @@ import { keepScrollOnReload, scrollToImmediate } from '../lib/motion';
 const ALTURA_IGNORADA = 160;
 
 // Caixa do arco em repouso, relativa ao palco. offset* ignora transform: não precisa desfazer o zoom.
-function restBox(arch, stage) {
+// `frame` (a moldura do conteúdo) dá o tamanho da tela da porta quando o palco é mais alto que ela.
+function restBox(arch, stage, frame = stage) {
   let x = 0;
   let y = 0;
   for (let el = arch; el && el !== stage; el = el.offsetParent) {
@@ -23,12 +25,9 @@ function restBox(arch, stage) {
   }
   return {
     rest: { x, y, w: arch.offsetWidth, h: arch.offsetHeight },
-    view: { W: stage.offsetWidth, H: stage.offsetHeight },
+    view: { W: frame.offsetWidth, H: frame.offsetHeight },
   };
 }
-
-// Subida final das demonstrações no 'completo', em fração da altura do palco (ver doorState.rise).
-const SUBIDA = 0.22;
 
 // Desenha a porta completa e encaixa as demonstrações no vão, por cima do palco fixo.
 function painter(section, stage, arch, inside) {
@@ -157,95 +156,114 @@ function setupCompleto({ section, stage, arch, inside, progress, hook }) {
   };
 }
 
-// Os pontos da abertura correspondem aos keyframes em door.css.
-const QUADROS_LEVES = [0, 8, 20, 38, 56, 72, 86, 94, 100];
-
-// Leve: prepara a geometria no layout. Onde disponível, o navegador anima junto com a rolagem.
-function setupLeve({ section, stage, arch, progress, hook }) {
+// Leve (toque): a mesma porta do completo, mas a rolagem nativa fica no comando. A seção é fixada por
+// CSS (position: sticky, 220% da altura da tela) e, onde o navegador tem `animation-timeline`, ele
+// anima arco, vão, texto e demonstrações junto com a rolagem a partir de amostras de doorState
+// (lib/doorFrames.js): nenhum JavaScript por quadro. Sem isso, o scroll escolhe a amostra mais
+// próxima e o CSS suaviza a troca com uma transição curta.
+function setupLeve({ section, stage, arch, inside, progress, hook }) {
   const way = arch.firstElementChild;
-  const cta = stage.querySelector('.door-cta');
-  const hero = cta.parentElement;
+  const frame = stage.querySelector('.door-frame');
+  const hero = stage.querySelector('.door-hero');
+  const header = stage.querySelector('.site-header');
+  const conteudo = inside.querySelector('.demos-inner');
   const nativo = CSS.supports('animation-timeline: scroll(root block)') && CSS.supports('animation-range: 0px 100px');
   const diagnostico = Boolean(forcedTier()) || new URLSearchParams(location.search).has('diagnostico');
   if (!diagnostico) section.removeAttribute('data-door-progress');
   section.dataset.doorDriver = nativo ? 'scroll-css' : 'transicao';
-  let distancia;
-  let quadros;
-  let quadroAtual;
+  const estilo = document.createElement('style');
+  estilo.dataset.portaQuadros = '';
+  document.head.appendChild(estilo);
+  let distancia = 1;
+  let quadros = [];
+  let quadroAtual = -1;
+
+  const aplicar = (i) => {
+    const q = quadros[i];
+    arch.style.transform = q.arco.transform;
+    arch.style.borderRadius = q.arco.raio;
+    way.style.transform = q.vao.transform;
+    way.style.borderRadius = q.vao.raio;
+    hero.style.opacity = q.texto.opacidade;
+    hero.style.transform = q.texto.transform;
+    header.style.opacity = q.texto.opacidade;
+    inside.style.opacity = q.dentro.opacidade;
+    inside.style.transform = q.dentro.transform;
+  };
 
   const update = () => {
     const p = Math.max(0, Math.min(window.scrollY / distancia, 1));
     if (p === progress.current) return;
-    if ((progress.current >= 0.56) !== (p >= 0.56)) section.toggleAttribute('data-hero-off', p >= 0.56);
     progress.current = p;
+    // Porta toda aberta: o palco Tinta sai de cena de vez, para não aparecer entre os cartões em celular.
+    stage.style.visibility = p >= 1 ? 'hidden' : '';
+    const st = doorState(p);
+    section.toggleAttribute('data-hero-off', st.heroText < 0.05);
+    section.toggleAttribute('data-inside-off', st.inside < 0.05);
     if (diagnostico) section.dataset.doorProgress = String(p);
     if (!nativo) {
-      const quadro = quadros.find(item => item.progresso >= p);
-      if (quadro === quadroAtual) return;
-      quadroAtual = quadro;
-      arch.style.transform = quadro.arco;
-      way.style.transform = quadro.vao;
-      hero.style.setProperty('--hero-text', quadro.texto);
+      const i = Math.round(p * INTERVALOS);
+      if (i !== quadroAtual) {
+        quadroAtual = i;
+        aplicar(i);
+      }
     }
   };
 
   const measure = () => {
-    const { rest, view } = restBox(arch, stage);
+    const { rest, view } = restBox(arch, stage, frame);
     rest.w = Math.max(1, rest.w);
     rest.h = Math.max(1, rest.h);
-    distancia = Math.max(1, Math.round(view.H * 0.8));
-    const topoBotao = cta.getBoundingClientRect().bottom - stage.getBoundingClientRect().top;
-    const alturaSegura = Math.max(1, (rest.y + rest.h - topoBotao - 12) / rest.h);
-    quadros = QUADROS_LEVES.map(pct => {
-      const p = pct / 100;
-      const abertura = 1 - (1 - p) ** 3;
-      const t = archTransform(rest, view, abertura);
-      const saida = Math.max(0, Math.min((p - 0.2) / 0.36, 1));
-      const altura = Math.min(t.sy, alturaSegura + Math.max(0, t.sy - alturaSegura) * saida);
-      // As bordas ficam visíveis até os cartões entrarem na janela.
-      const aberturaVao = 0.225 * abertura + 0.775 * p ** 4;
-      return {
-        pct, progresso: p, texto: String(1 - saida),
-        arco: `translate3d(${t.tx}px, ${t.ty}px, 0) scale3d(${t.sx}, ${altura}, 1)`,
-        vao: `scale3d(${1 + (t.wayX - 1) * aberturaVao}, ${t.wayY}, 1)`,
-      };
-    });
-    if (nativo) {
-      section.style.setProperty('--porta-distancia', `${distancia}px`);
-      for (const quadro of quadros) {
-        arch.style.setProperty(`--porta-${quadro.pct}`, quadro.arco);
-        way.style.setProperty(`--porta-${quadro.pct}`, quadro.vao);
-      }
-    }
+    distancia = Math.max(1, Math.round(view.H * TRAVA));
+    quadros = doorFrames({ rest, view, contentW: (conteudo ?? inside).offsetWidth });
+    section.style.setProperty('--porta-distancia', `${distancia}px`);
+    estilo.textContent = framesCss(quadros);
     hook.resizes += 1;
-    section.removeAttribute('data-hero-off');
     progress.current = -1;
+    quadroAtual = -1;
     update();
   };
   measure();
+  hook.start = () => 0;
+  hook.end = () => distancia;
   hook.goto = (p) => scrollToImmediate(Math.round(p * distancia));
+  const stopMemory = keepScrollOnReload();
   window.addEventListener('scroll', update, { passive: true });
   const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null;
-  if (observer) {
-    observer.observe(stage);
-    observer.observe(hero);
-    observer.observe(arch);
-  } else window.addEventListener('resize', measure);
+  if (observer) [stage, frame, hero, arch].forEach((el) => observer.observe(el));
+  else window.addEventListener('resize', measure);
+
+  // Teclado (ou leitor de tela): foco no topo com a porta aberta volta ao começo; foco nas
+  // demonstrações com a porta fechada abre a porta.
+  const onFocus = (e) => {
+    if (!e.target.matches?.(':focus-visible')) return;
+    const p = progress.current;
+    if (inside.contains(e.target) && p < 1) hook.goto(1);
+    else if (stage.contains(e.target) && p > 0) hook.goto(0);
+  };
+  section.addEventListener('focusin', onFocus);
+
   return () => {
     observer?.disconnect();
     window.removeEventListener('scroll', update);
     if (!observer) window.removeEventListener('resize', measure);
+    section.removeEventListener('focusin', onFocus);
+    stopMemory();
+    estilo.remove();
+    stage.style.visibility = '';
     section.dataset.doorProgress = '1';
     delete section.dataset.doorDriver;
     section.style.removeProperty('--porta-distancia');
     section.removeAttribute('data-hero-off');
-    hero.style.removeProperty('--hero-text');
-    arch.style.transform = '';
-    way.style.transform = '';
-    for (const pct of QUADROS_LEVES) {
-      arch.style.removeProperty(`--porta-${pct}`);
-      way.style.removeProperty(`--porta-${pct}`);
-    }
+    section.removeAttribute('data-inside-off');
+    [arch, way].forEach((el) => {
+      el.style.transform = '';
+      el.style.borderRadius = '';
+    });
+    [hero, header, inside].forEach((el) => {
+      el.style.opacity = '';
+      el.style.transform = '';
+    });
   };
 }
 
@@ -307,6 +325,7 @@ export default function Door({ tier = null, children }) {
 
   return (
     <section ref={sectionRef} id="topo" className="door" data-tier={tier ?? undefined} data-door-progress="1">
+      <div className="door-unit">
       <div className="door-pin">
         <div ref={stageRef} className="door-stage">
           <div className="door-frame">
@@ -336,6 +355,7 @@ export default function Door({ tier = null, children }) {
       </div>
       <div ref={insideRef} className="door-inside">
         {children}
+      </div>
       </div>
     </section>
   );

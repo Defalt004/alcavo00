@@ -24,6 +24,7 @@ export const demos = [
     destaque: 'Agenda para o cliente escolher o horário.',
     url: 'https://vespera-skin-lab.vercel.app/',
     imagem: '/demos/vespera.webp',
+    alturaImagem: 646,
     pendente: false,
   },
   {
@@ -90,7 +91,8 @@ export const planos = [
   {
     id: 'essencial',
     nome: 'Essencial',
-    preco: 1200,
+    preco: 1400,
+    parcela: 'ou em até 5x sem juros',
     itens: ['Página única', 'Fotos do seu negócio', 'Animação leve', 'Botão de WhatsApp'],
     exemplos: ['vespera'],
     destaque: false,
@@ -100,6 +102,7 @@ export const planos = [
     id: 'profissional',
     nome: 'Profissional',
     preco: 2600,
+    parcela: 'ou em até 10x sem juros',
     itens: [
       'Tudo do Essencial',
       'Interações próprias, como o orçamento montável',
@@ -114,13 +117,14 @@ export const planos = [
     nome: 'Sob medida',
     preco: null,
     precoTexto: 'A combinar, conforme o projeto',
+    parcela: 'Parcelamento a consultar',
     itens: [
       'Tudo do Profissional',
       'Cena animada pela rolagem',
       'Elementos em 3D',
       'Um momento marcante que o cliente lembra',
     ],
-    exemplos: ['lustro'],
+    exemplos: [],
     destaque: false,
     placement: 'preco-sob-medida',
   },
@@ -150,6 +154,16 @@ export const faq = [
     resposta:
       'Fazemos, quando você quiser. Primeiro o site fica pronto, depois vemos se faz sentido trazer clientes com anúncios.',
   },
+  {
+    pergunta: 'Já tenho Instagram. Preciso de site?',
+    resposta:
+      'O Instagram mostra o seu trabalho, mas o site é o lugar que o Google encontra e onde o cliente vê endereço, serviços e o botão de WhatsApp de uma vez. Os dois podem andar juntos.',
+  },
+  {
+    pergunta: 'E se eu não gostar do resultado?',
+    resposta:
+      'Antes de publicar, você vê o site e pede os ajustes pelo WhatsApp. Nada vai ao ar sem a sua aprovação.',
+  },
 ];
 
 export const comoFunciona = {
@@ -160,6 +174,30 @@ export const precos = {
   titulo: 'Escolha o site do tamanho do seu negócio',
   texto: 'Três faixas, da página simples à cena animada. Cada uma com exemplos para você ver.',
 };
+
+// Selos de confiança: só afirmações que valem hoje (sem garantia nem prazo de devolução inventados).
+export const confianca = [
+  {
+    icone: 'escudo',
+    titulo: 'Site blindado',
+    texto: 'HTTPS ativo e cabeçalhos de segurança configurados, com as proteções básicas do navegador.',
+  },
+  {
+    icone: 'chave',
+    titulo: 'Tudo no seu nome',
+    texto: 'Domínio e hospedagem ficam com você. O site é seu.',
+  },
+  {
+    icone: 'parcelas',
+    titulo: 'Parcelado sem juros',
+    texto: 'Essencial em até 5x e Profissional em até 10x, sem juros.',
+  },
+  {
+    icone: 'conversa',
+    titulo: 'Conversa direta',
+    texto: 'Você combina tudo pelo WhatsApp, com quem vai fazer o seu site.',
+  },
+];
 
 export const duvidas = {
   titulo: 'Dúvidas comuns',

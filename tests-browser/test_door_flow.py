@@ -154,6 +154,51 @@ def varrer_sem_trava(browser, largura, altura, tier):
     context.close()
 
 
+# Leve com a seção fixa: enquanto o vão ainda é mais estreito que a tela e as demonstrações já
+# aparecem, o título precisa estar dentro do vão (como no completo).
+TITULO_NO_VAO = """() => {
+  const inside = document.querySelector('.door-inside');
+  if (Number(getComputedStyle(inside).opacity) < 0.45) return true;
+  const way = document.querySelector('.door-way').getBoundingClientRect();
+  if (way.width >= innerWidth * 0.98) return true;
+  const title = inside.querySelector('h2').getBoundingClientRect();
+  return title.left >= way.left - 1 && title.right <= way.right + 1
+    && title.top >= Math.max(0, way.top) && title.bottom <= Math.min(innerHeight, way.bottom);
+}"""
+
+
+def varrer_leve_com_trava(browser, largura, altura):
+    nome = f"leve {largura}x{altura}"
+    context, page, errors = abrir(browser, largura, altura, "?tier=leve")
+    page.wait_for_function("() => window.__door && window.__door.end > 0")
+    fim = page.evaluate("() => window.__door.end")
+    check(f"{nome}: palco fixo (sticky) durante toda a trava",
+          page.evaluate("() => getComputedStyle(document.querySelector('.door-unit')).position") == "sticky")
+    piores = []
+    sem_conteudo = []
+    s = 0.0
+    while s <= fim + DEPOIS * altura + 0.5:
+        page.evaluate("(y) => window.__door.goto(y)", min(1.0, s / fim))
+        page.evaluate("(y) => window.scrollTo(0, y)", s)
+        page.wait_for_function("(y) => Math.abs(scrollY - y) < 2 || scrollY + innerHeight >= document.documentElement.scrollHeight - 2", arg=s)
+        page.wait_for_function(QUADRO)
+        r = page.evaluate(VAO, ARCO_CONTA_ATE)
+        if r["fracao"] > VAO_MAXIMO:
+            piores.append(f"y={s:.0f} vão={r['vao']}px em y={r['onde']}")
+        if not page.evaluate(TITULO_NO_VAO):
+            sem_conteudo.append(f"y={s:.0f}")
+        s += PASSO * altura
+    check(f"{nome}: nenhuma faixa vazia maior que 35% da janela (com trava)", not piores, "; ".join(piores))
+    check(f"{nome}: título dentro do vão enquanto ele se alarga", not sem_conteudo, "; ".join(sem_conteudo))
+    page.evaluate("() => window.__door.goto(1)")
+    page.wait_for_function("() => window.__door.progress === 1")
+    page.wait_for_function(QUADRO)
+    t = page.evaluate(TITULO_NA_TELA)
+    check(f"{nome}: no fim da porta o título das demonstrações e o primeiro card estão na tela", t["ok"], str(t))
+    check(f"{nome}: sem pageerror", not errors, str(errors))
+    context.close()
+
+
 def medir_saida_da_trava(browser, largura, altura):
     nome = f"completo {largura}x{altura}"
     context, page, _ = abrir(browser, largura, altura, "?tier=completo")
@@ -190,7 +235,7 @@ if __name__ == "__main__":
         browser = p.chromium.launch(args=ARGS)
         for largura, altura in TAMANHOS:
             for teste, args in ((varrer_completo, ()), (varrer_sem_trava, ("estatico",)),
-                                (varrer_sem_trava, ("leve",)), (medir_saida_da_trava, ())):
+                                (varrer_leve_com_trava, ()), (medir_saida_da_trava, ())):
                 try:
                     teste(browser, largura, altura, *args)
                 except Exception as erro:  # um teste que estoura conta como falha e não derruba os outros
