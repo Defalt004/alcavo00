@@ -26,6 +26,29 @@ export function scrollToImmediate(y) {
   else window.scrollTo(0, y);
 }
 
+// Sobe (ou desce) até um elemento, suave, passando pelo Lenis quando ele existe. Com movimento reduzido
+// (ou sem Lenis) o salto é direto. Usado pelos links que levam às demonstrações.
+export function irParaElemento(el) {
+  const suave = motionAllowed();
+  if (activeLenis) {
+    activeLenis.resize();
+    activeLenis.scrollTo(el, { offset: -24, duration: 1.2, immediate: !suave, force: true });
+  } else {
+    el.scrollIntoView({ block: 'start', behavior: suave ? 'smooth' : 'auto' });
+  }
+}
+
+// Rola suave até uma posição da página (ex.: o fim da porta). Mesmo cuidado do irParaElemento.
+export function irParaPosicao(y) {
+  const suave = motionAllowed();
+  if (activeLenis) {
+    activeLenis.resize();
+    activeLenis.scrollTo(y, { duration: 1.6, immediate: !suave, force: true });
+  } else {
+    window.scrollTo({ top: y, behavior: suave ? 'smooth' : 'auto' });
+  }
+}
+
 // A trava da porta só existe depois do JavaScript, então o navegador não consegue devolver a
 // rolagem ao recarregar ou voltar (a página ainda é curta). Guarda a posição ao sair e a devolve
 // aqui, depois que a trava existe. Retorna a limpeza.

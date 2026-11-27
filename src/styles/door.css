@@ -138,6 +138,30 @@
   line-height: 1.55;
   color: var(--cinza-claro);
 }
+/* Botão do WhatsApp e, ao lado (ou embaixo, no celular), o link que desce até as demonstrações. */
+.door-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 28px;
+}
+.door-ver {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font-weight: 700;
+  color: var(--creme);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+  text-decoration-color: var(--ambar);
+}
+.door-ver:focus-visible {
+  outline: 2px solid var(--creme);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
 
 .door-slot {
   align-self: stretch;
@@ -324,9 +348,10 @@
     min-height: 0;
     padding-top: 24px;
   }
-  /* Altura pela tela (vale também no estático, onde o palco não tem altura fixa). */
+  /* Altura pela tela (vale também no estático, onde o palco não tem altura fixa). Desconta também a
+     linha do "Ver exemplos", que no celular fica embaixo do botão (o arco começa em ~546 px). */
   .door-arch {
-    height: clamp(120px, calc(100svh - 470px), 300px);
+    height: clamp(120px, calc(100svh - 548px), 300px);
     max-height: 100%;
   }
   .door[data-tier='completo'] .door-hint {
@@ -354,7 +379,7 @@
     padding-top: 16px;
   }
   .door-arch {
-    height: clamp(120px, calc(100svh - 430px), 300px);
+    height: clamp(120px, calc(100svh - 478px), 300px);
   }
 }
 

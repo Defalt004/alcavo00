@@ -37,8 +37,10 @@ with sync_playwright() as p:
         for i in range(total):
             page.locator('a[href*="wa.me"]').nth(i).evaluate("a => a.dispatchEvent(new MouseEvent('click', {bubbles: true, cancelable: true}))")
         page.wait_for_function("() => document.readyState === 'complete'")
-        # o Pixel envia o evento Contact para o Facebook; qualquer outra origem externa é erro
-        check(f"{largura}: cliques só enviam dados ao Facebook", all(urlsplit(u).hostname.endswith("facebook.com") for u in externos), externos)
+        # o Pixel envia o evento Contact para o Facebook; qualquer outra origem externa é erro. O próprio
+        # Pixel às vezes manda um aviso para connect.facebook.net ("Bot traffic detected" no navegador de
+        # teste): é domínio da Meta, já liberado na CSP.
+        check(f"{largura}: cliques só enviam dados ao Facebook", all(urlsplit(u).hostname.endswith(("facebook.com", "facebook.net")) for u in externos), externos)
         check(f"{largura}: sem erros de página", errors == [], errors)
         context.close()
     browser.close()

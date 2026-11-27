@@ -260,6 +260,199 @@
   font-weight: 700;
   color: var(--tinta);
 }
+/* Tabela "O que cada tamanho inclui": rolagem lateral só dentro do bloco no celular. */
+.comparativo {
+  margin: 72px 0 0;
+}
+.comparativo h3 {
+  margin: 0 0 20px;
+  font-size: 26px;
+}
+/* position: relative prende os .sr-only (absolutos) das células: sem isso eles escapam do corte e
+   alargam a página no celular. */
+.comparativo-rolagem {
+  position: relative;
+  overflow-x: auto;
+  border: 1px solid var(--borda-card);
+  border-radius: 16px;
+  background: var(--creme);
+}
+.comparativo-rolagem:focus-visible {
+  outline: 2px solid var(--tinta);
+  outline-offset: 4px;
+}
+.comparativo-tabela {
+  width: 100%;
+  min-width: 620px;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+.comparativo-tabela :is(th, td) {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--borda-card);
+  text-align: center;
+  vertical-align: middle;
+}
+.comparativo-tabela tbody th {
+  min-width: 170px;
+  font-weight: 400;
+  text-align: left;
+}
+/* A coluna dos recursos fica parada quando a tabela rola de lado (celular). */
+.comparativo-tabela :is(tbody th, tr > td:first-child) {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--creme);
+}
+.comparativo-tabela thead th {
+  padding-top: 22px;
+  font-family: var(--font-titulo);
+  font-weight: 600;
+  font-size: 19px;
+}
+.comparativo-tabela .comparativo-destaque {
+  background: rgba(227, 160, 47, 0.13);
+}
+.comparativo-tabela tr:last-child :is(th, td) {
+  border-bottom: 0;
+}
+.comparativo-selo {
+  display: block;
+  width: fit-content;
+  margin: 0 auto 8px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--ambar);
+  color: var(--tinta);
+  font-family: var(--font-texto);
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.comparativo-sim {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--tinta);
+  color: var(--creme);
+  font-size: 14px;
+  font-weight: 700;
+}
+.comparativo-nao {
+  color: var(--cinza-azulado);
+  font-size: 20px;
+}
+.comparativo-exemplos td {
+  font-size: 14px;
+  color: var(--cinza-azulado);
+}
+/* Nome do exemplo: link para a demonstração (sublinhado Âmbar, como os outros links de demonstração). */
+.comparativo-exemplo {
+  display: inline-block;
+  padding: 8px 0;
+  font-weight: 700;
+  color: var(--tinta);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--ambar);
+}
+.comparativo-exemplo:focus-visible {
+  outline: 2px solid var(--tinta);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+.comparativo-cta {
+  padding: 10px 16px;
+}
+/* Celular: a tabela vira um bloco por tamanho, empilhado (sem arrastar para ver os outros). */
+.comparativo-cel {
+  display: none;
+}
+@media (max-width: 699px) {
+  .comparativo-rolagem {
+    display: none;
+  }
+  .comparativo-cel {
+    display: grid;
+    gap: 16px;
+  }
+  .comparativo-cel-tamanho {
+    padding: 22px 20px 20px;
+    border: 1px solid var(--borda-card);
+    border-radius: 16px;
+    background: var(--creme);
+  }
+  .comparativo-cel-tamanho.comparativo-destaque {
+    border: 2px solid var(--ambar);
+    background: var(--creme);
+  }
+  .comparativo-cel-nome {
+    position: relative;
+    margin: 0 0 12px;
+    font-family: var(--font-titulo);
+    font-weight: 600;
+    font-size: 22px;
+    line-height: 1.2;
+  }
+  .comparativo-cel-nome .comparativo-selo {
+    display: block;
+    width: fit-content;
+    margin: 0 0 8px;
+  }
+  .comparativo-cel-lista {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .comparativo-cel-lista li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--borda-card);
+    font-size: 15px;
+  }
+  .comparativo-cel-lista li:last-child {
+    border-bottom: 0;
+  }
+  .comparativo-cel-exemplo {
+    margin: 14px 0 0;
+    font-size: 14px;
+    color: var(--cinza-azulado);
+  }
+  .comparativo-cel-exemplo span {
+    font-weight: 700;
+    color: var(--tinta);
+  }
+  .comparativo-cel-cta {
+    width: 100%;
+    margin-top: 16px;
+  }
+}
+/* Linha de valor da tabela (só no Site05, que mostra valores). */
+.comparativo-preco {
+  display: block;
+  font-family: var(--font-titulo);
+  font-weight: 600;
+  font-size: 17px;
+  color: var(--tinta);
+}
+.comparativo-parcela {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--cinza-azulado);
+}
+.comparativo-cel-valor {
+  margin: 14px 0 0;
+}
+
 /* Faixa de confiança: bloco Tinta com ícones Âmbar (Âmbar só sobre Tinta). */
 .confianca {
   display: grid;
@@ -652,5 +845,63 @@
   .faq-sinal::before,
   .faq-sinal::after {
     transition: none;
+  }
+}
+
+/* ---------- Quem faz o seu site (Tinta, sem foto) ---------- */
+.quem-faz-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 56px;
+  align-items: start;
+}
+.quem-faz .secao-rotulo {
+  color: var(--cinza-claro);
+}
+.quem-faz h2 {
+  margin: 10px 0 0;
+  color: var(--creme);
+}
+.quem-faz-cargo {
+  margin-top: 8px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-size: 13px;
+  color: var(--cinza-claro);
+}
+.quem-faz-texto {
+  max-width: 36em;
+  font-size: 20px;
+  line-height: 1.55;
+}
+.quem-faz-itens {
+  display: grid;
+  gap: 14px;
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.quem-faz-itens li {
+  position: relative;
+  padding-left: 26px;
+}
+.quem-faz-itens li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--ambar);
+}
+@media (max-width: 699px) {
+  .quem-faz-inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+  .quem-faz-texto {
+    font-size: 18px;
   }
 }

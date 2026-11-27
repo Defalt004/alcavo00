@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { contactHref } from '../lib/whatsapp';
 
 // Elementos que o botão não pode cobrir: enquanto um deles está na tela, o botão some.
-const EVITAR = '#precos .plano, #contato, footer.rodape';
+const EVITAR = '#precos .plano, #precos .comparativo-botoes, #precos .comparativo-cel, #contato, footer.rodape';
 // A faixa de baixo da tela onde o botão fica: o elemento some o botão antes de chegar nela.
 const FAIXA = '0px 0px 120px 0px';
 

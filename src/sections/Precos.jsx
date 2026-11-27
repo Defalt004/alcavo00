@@ -1,5 +1,6 @@
 import { confianca, demos, planos, precos } from '../content';
 import { contactHref } from '../lib/whatsapp';
+import Comparativo from '../components/Comparativo';
 import Seta from '../components/Seta';
 import Titulo from '../components/Titulo';
 
@@ -51,6 +52,10 @@ function Exemplo({ demo }) {
   );
 }
 
+// Cartões dos três tamanhos (com valor, exemplos e botões), seguidos da tabela "O que cada tamanho
+// inclui". No Site06 (sem valores) ficam desligados; aqui ficam ligados (decisão de Nicolas, 27/11/2026).
+const MOSTRAR_CARTOES = true;
+
 // Preços (Creme): três cartões; só o Profissional leva o destaque (borda Âmbar e selo).
 export default function Precos() {
   return (
@@ -62,6 +67,7 @@ export default function Precos() {
             {precos.texto}
           </p>
         </div>
+        {MOSTRAR_CARTOES && (
         <div className="planos">
           {planos.map((p) => {
             const exemplos = p.exemplos.map((id) => porId[id]);
@@ -116,6 +122,8 @@ export default function Precos() {
             );
           })}
         </div>
+        )}
+        <Comparativo />
         <ul className="confianca" aria-label="Por que confiar na Alcavo">
           {confianca.map((c) => (
             <li key={c.icone} className="confianca-item" data-reveal>

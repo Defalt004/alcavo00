@@ -100,7 +100,6 @@ html[data-motion] .faq-item[open] > p {
   .plano-demo {
     transition: transform var(--duration-quick) var(--ease-smooth-out);
   }
-  .demo,
   .plano {
     transition: transform var(--duration-fast) var(--ease-smooth-out);
   }
@@ -118,7 +117,6 @@ html[data-motion] .faq-item[open] > p {
     transform: translate3d(3px, 0, 0);
   }
   /* Cards: sobem de leve, sem mudar o layout (só transform). */
-  .demo:hover,
   .plano:hover {
     transform: translate3d(0, -4px, 0);
   }

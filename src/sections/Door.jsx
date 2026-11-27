@@ -9,7 +9,7 @@ import { doorState } from '../lib/door';
 import { archTransform, doorway, insideFit } from '../lib/archZoom';
 import { doorFrames, framesCss, INTERVALOS, SUBIDA, TRAVA } from '../lib/doorFrames';
 import { forcedTier } from '../lib/useTier';
-import { keepScrollOnReload, scrollToImmediate } from '../lib/motion';
+import { irParaElemento, irParaPosicao, keepScrollOnReload, scrollToImmediate } from '../lib/motion';
 
 // Mudança só de altura até este limite (barra de endereço, teclado do celular) não mexe na porta.
 const ALTURA_IGNORADA = 160;
@@ -274,6 +274,24 @@ export default function Door({ tier = null, children }) {
   const archRef = useRef(null);
   const insideRef = useRef(null);
   const progress = useRef(1);
+  const hookRef = useRef(null);
+
+  // "Ver exemplos": com a porta animada, rola suave até ela abrir de todo (a porta abre no caminho);
+  // sem ela (estático ou sem JavaScript), vai direto à seção pelo próprio link.
+  const verExemplos = (e) => {
+    const h = hookRef.current;
+    if (h && (tier === 'completo' || tier === 'leve')) {
+      e.preventDefault();
+      if (progress.current < 1) irParaPosicao(h.end());
+      else irParaElemento(document.getElementById('demonstracoes'));
+      return;
+    }
+    const alvo = document.getElementById('demonstracoes');
+    if (alvo) {
+      e.preventDefault();
+      irParaElemento(alvo);
+    }
+  };
 
   useLayoutEffect(() => {
     if (!tier) return undefined;
@@ -302,6 +320,7 @@ export default function Door({ tier = null, children }) {
       goto: (p) => hook.goto(p),
     };
     if (forcedTier()) window.__door = exposed;
+    hookRef.current = hook;
 
     const ctx = {
       section: sectionRef.current,
@@ -320,6 +339,7 @@ export default function Door({ tier = null, children }) {
       stop();
       progress.current = 1;
       if (window.__door === exposed) delete window.__door;
+      if (hookRef.current === hook) hookRef.current = null;
     };
   }, [tier]);
 
@@ -335,10 +355,16 @@ export default function Door({ tier = null, children }) {
                 <p className="door-rotulo">{hero.rotulo}</p>
                 <h1>{hero.titulo}</h1>
                 <p className="door-sub">{hero.subtitulo}</p>
-                <a className="btn btn-primario door-cta" href={contactHref(hero.placement)} data-contact={hero.placement} target="_blank" rel="noopener noreferrer">
-                  {hero.botao}
-                  <Seta />
-                </a>
+                <div className="door-acoes">
+                  <a className="btn btn-primario door-cta" href={contactHref(hero.placement)} data-contact={hero.placement} target="_blank" rel="noopener noreferrer">
+                    {hero.botao}
+                    <Seta />
+                    <span className="sr-only"> (abre em nova aba)</span>
+                  </a>
+                  <a className="door-ver" href="#demonstracoes" onClick={verExemplos}>
+                    {hero.verExemplos} <span aria-hidden="true">↓</span>
+                  </a>
+                </div>
               </div>
               <div className="door-slot">
                 <div ref={archRef} className="door-arch" aria-hidden="true">

@@ -6,6 +6,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # -P não inclui a pasta do script
 from playwright.sync_api import sync_playwright
 from helpers import ARGS, BASE, check, finish, page_at
+CARTOES = True  # espelha MOSTRAR_CARTOES em src/sections/Precos.jsx
 
 MOVIMENTO = {"reduced_motion": "no-preference"}  # o headless do Windows vem com animações desligadas
 WA = r"^https://wa\.me/5531993326939\?text=.+"
@@ -154,18 +155,20 @@ def test_reveal_completo(browser):
     esperar_tier(page, "completo")
     page.wait_for_function("() => document.documentElement.hasAttribute('data-motion')")
     abrir_porta(page)
-    cards = page.locator("#precos article.plano")
-    check("completo: 3 cartões com data-reveal", page.locator("#precos article.plano[data-reveal]").count() == 3)
-    antes = cards.evaluate_all("(cs) => cs.map((c) => [c.classList.contains('is-revealed'), getComputedStyle(c).opacity])")
-    check("completo: cartões escondidos antes de chegar", all(not a[0] and float(a[1]) < 0.05 for a in antes), str(antes))
-    rolar_ate(page, "#precos .planos", "center")
-    page.wait_for_function("() => [...document.querySelectorAll('#precos article.plano')].every((c) => c.classList.contains('is-revealed'))")
-    check("completo: cartões com is-revealed", True)
-    atrasos = cards.evaluate_all("(cs) => cs.map((c) => getComputedStyle(c).animationDelay)")
-    check("completo: cascata de 40 ms", atrasos == ["0s", "0.04s", "0.08s"], str(atrasos))
-    page.wait_for_function("() => [...document.querySelectorAll('#precos article.plano')].every((c) => getComputedStyle(c).opacity === '1')")
-    check("completo: cartões assentam opacos", True)
+    if CARTOES:
+        cards = page.locator("#precos article.plano")
+        check("completo: 3 cartões com data-reveal", page.locator("#precos article.plano[data-reveal]").count() == 3)
+        antes = cards.evaluate_all("(cs) => cs.map((c) => [c.classList.contains('is-revealed'), getComputedStyle(c).opacity])")
+        check("completo: cartões escondidos antes de chegar", all(not a[0] and float(a[1]) < 0.05 for a in antes), str(antes))
+        rolar_ate(page, "#precos .planos", "center")
+        page.wait_for_function("() => [...document.querySelectorAll('#precos article.plano')].every((c) => c.classList.contains('is-revealed'))")
+        check("completo: cartões com is-revealed", True)
+        atrasos = cards.evaluate_all("(cs) => cs.map((c) => getComputedStyle(c).animationDelay)")
+        check("completo: cascata de 40 ms", atrasos == ["0s", "0.04s", "0.08s"], str(atrasos))
+        page.wait_for_function("() => [...document.querySelectorAll('#precos article.plano')].every((c) => getComputedStyle(c).opacity === '1')")
+        check("completo: cartões assentam opacos", True)
     # Título por linha: as palavras sobem atrás da máscara e assentam sem transform.
+    rolar_ate(page, "#precos h2", "center")
     page.wait_for_function(
         "() => [...document.querySelectorAll('#precos h2 .rv-wi')].every((w) => getComputedStyle(w).transform === 'none' || getComputedStyle(w).transform === 'matrix(1, 0, 0, 1, 0, 0)')"
     )
@@ -333,9 +336,10 @@ def test_leve(browser):
     page.wait_for_function("() => getComputedStyle(document.querySelector('.door-inside')).opacity === '1'")
     check("leve: demonstrações opacas depois da porta", True)
     check("leve: demonstrações sem data-reveal (a porta já as revela)", page.locator("#demonstracoes [data-reveal]").count() == 0)
-    rolar_ate(page, "#precos .planos", "start")
-    page.wait_for_function("() => document.querySelector('#precos article.plano').classList.contains('is-revealed')")
-    check("leve: primeiro cartão revelado", True)
+    if CARTOES:
+        rolar_ate(page, "#precos .planos", "start")
+        page.wait_for_function("() => document.querySelector('#precos article.plano').classList.contains('is-revealed')")
+        check("leve: primeiro cartão revelado", True)
     varrer_pagina(page)
     page.wait_for_function(f"() => ({PENDENTES_NA_TELA_JS})().length === 0")
     page.wait_for_function(

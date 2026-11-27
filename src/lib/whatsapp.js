@@ -13,7 +13,7 @@ export const PLACEMENTS = [
 
 const MENSAGENS = {
   cabecalho: 'Olá! Vi o site da Alcavo e quero conversar sobre o site do meu negócio.',
-  topo: 'Olá! Quero um site para o meu negócio. Pode me explicar como funciona?',
+  topo: 'Olá! Quero um orçamento de site para o meu negócio. Pode me explicar como funciona?',
   'preco-essencial': 'Olá! Tenho interesse no plano Essencial. Pode me passar mais detalhes?',
   'preco-profissional': 'Olá! Tenho interesse no plano Profissional. Pode me passar mais detalhes?',
   'preco-sob-medida': 'Olá! Tenho interesse no plano Sob medida. Pode me passar mais detalhes?',

@@ -16,7 +16,7 @@ export default function Footer() {
           <span className="sr-only"> (abre em nova aba)</span>
         </a>
         <p className="rodape-ano">
-          © <span suppressHydrationWarning>{ano}</span> Alcavo
+          © <span suppressHydrationWarning>{ano}</span> Alcavo · Belo Horizonte, MG
         </p>
       </div>
     </footer>

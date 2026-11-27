@@ -73,7 +73,7 @@ test('dist/index.html tem og, canonical absolutos e sem noindex', { skip: distSk
   assert.ok(canonical, 'canonical ausente');
   assert.ok(canonical[0].match(/href="([^"]*)"/)[1].startsWith(SITE_URL));
   assert.ok(!/noindex/i.test(html));
-  assert.match(html, /<title[^>]*>Alcavo · Sites para negócios locais<\/title>/);
+  assert.match(html, /<title[^>]*>Alcavo · Sites para negócios de Belo Horizonte e região<\/title>/);
   assert.ok(html.includes('rel="icon"') && html.includes('/favicon.svg'));
 });
 

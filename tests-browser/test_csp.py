@@ -85,7 +85,7 @@ def test_completo(browser, csp, largura):
     page.evaluate("() => document.querySelectorAll('#demonstracoes img').forEach((i) => { i.loading = 'eager'; })")
     page.wait_for_function("() => [...document.querySelectorAll('#demonstracoes img')].every((i) => i.complete && i.naturalWidth > 0)")
     imgs = page.evaluate("() => [...document.querySelectorAll('#demonstracoes img')].map((i) => i.naturalWidth)")
-    check(f"{nome}: 4 imagens das demos carregadas", len(imgs) == 4 and all(w > 0 for w in imgs), str(imgs))
+    check(f"{nome}: 8 imagens das demos carregadas (PC e celular)", len(imgs) == 8 and all(w > 0 for w in imgs), str(imgs))
     check(f"{nome}: zero violações de CSP", not violacoes(page), str(violacoes(page)))
     check(f"{nome}: sem pageerror", not errors, str(errors))
     context.close()

@@ -13,7 +13,7 @@ TINTA = "rgb(16, 38, 46)"
 CREME = "rgb(247, 241, 229)"
 LINHO = "rgb(236, 227, 208)"
 AMBAR = "rgb(227, 160, 47)"
-ORDEM = ["topo", "potencial", "como-funciona", "precos", "duvidas", "contato"]
+ORDEM = ["topo", "potencial", "quem-faz", "como-funciona", "precos", "duvidas", "contato"]
 
 
 def abrir(browser, largura, tier="estatico", **opcoes):
@@ -88,13 +88,14 @@ def test_ancoras_ordem_e_fundos(browser):
     ids = page.evaluate(
         "(ids) => ids.map((id) => document.getElementById(id)).filter(Boolean).map((e) => e.id)", ORDEM
     )
-    check("as cinco âncoras existem", ids == ORDEM, str(ids))
+    check("as âncoras existem", ids == ORDEM, str(ids))
     tops = page.evaluate(
         "(ids) => ids.map((id) => document.getElementById(id)?.getBoundingClientRect().top ?? -1)", ORDEM
     )
     check("âncoras na ordem do spec", tops == sorted(tops), str(tops))
     esperado = {
         "potencial": LINHO,
+        "quem-faz": TINTA,
         "como-funciona": CREME,
         "precos": CREME,
         "duvidas": CREME,
@@ -120,7 +121,7 @@ def test_precos(browser):
     cards = page.locator("#precos article.plano")
     check("3 cartões de plano", cards.count() == 3, str(cards.count()))
     textos = [" ".join(cards.nth(i).text_content().split()) for i in range(cards.count())]
-    for i, valor in enumerate(["a partir de R$ 1.400", "a partir de R$ 2.600", "A combinar, conforme o projeto"]):
+    for i, valor in enumerate(["a partir de R$ 1.400", "a partir de R$ 2.600", "a partir de R$ 4.000"]):
         check(f"cartão {i}: '{valor}'", i < len(textos) and valor in textos[i], textos[i][:80] if i < len(textos) else "")
     destaque = page.locator("#precos [data-destaque]")
     check("só um [data-destaque]", destaque.count() == 1, str(destaque.count()))
@@ -133,7 +134,7 @@ def test_precos(browser):
             destaque.element_handle(),
         )
         check("destaque com borda Âmbar de 2 px", borda == ["2px", AMBAR], str(borda))
-    check("selo só uma vez", page.get_by_text("Recomendado").count() == 1)
+    check("selo só uma vez nos cartões", page.locator("#precos .planos").get_by_text("Recomendado").count() == 1)
     faixas = ["Essencial", "Profissional", "Sob medida"]
     botoes = page.locator("#precos a.plano-cta")
     check("3 botões Quero este", botoes.count() == 3, str(botoes.count()))
@@ -269,7 +270,7 @@ def test_faq_teclado_e_foco(browser):
     html = pg.content()
     sem_js.close()
     h2s = [h for h in re.findall(r"<h2\b.*?</h2>", html, re.S) if 'data-reveal="linhas"' in h]
-    check("sem JavaScript: todo h2 animado já traz máscaras .rv-w do servidor", len(h2s) == 5 and all('class="rv-w"' in h for h in h2s), str(len(h2s)))
+    check("sem JavaScript: todo h2 animado já traz máscaras .rv-w do servidor", len(h2s) == 6 and all('class="rv-w"' in h for h in h2s), str(len(h2s)))
     duvidas = [h for h in h2s if "Dúvidas" in h]
     check("sem JavaScript: h2 de Dúvidas vem com máscaras", len(duvidas) == 1 and "rv-w" in duvidas[0])
 
@@ -408,6 +409,7 @@ def test_sem_rolagem_horizontal(browser):
         check(f"{largura}px: sem rolagem horizontal", largo <= 0, str(largo))
         fora = page.evaluate(
             "() => [...document.querySelectorAll('main *, footer *')].filter((e) => {"
+            " if (e.parentElement.closest('.comparativo-rolagem')) return false;"
             " const r = e.getBoundingClientRect(); return r.width && (r.right > innerWidth + 0.5 || r.left < -0.5); })"
             ".map((e) => e.tagName + '.' + e.className).slice(0, 5)"
         )
@@ -433,6 +435,119 @@ def test_costura_depois_da_porta(browser):
             context.close()
 
 
+def test_exemplos_levam_a_demo(browser):
+    """Cada exemplo da tabela (e do bloco do celular) sobe a página até a demonstração correspondente."""
+    for largura in (1440, 390):
+        context, page, errors = abrir(browser, largura)
+        seletor = "#precos .comparativo-tabela a.comparativo-exemplo" if largura >= 700 else "#precos .comparativo-cel a.comparativo-exemplo"
+        links = page.locator(seletor)
+        hrefs = [links.nth(i).get_attribute("href") for i in range(links.count())]
+        check(f"{largura}px: três exemplos com link", sorted(hrefs) == sorted(["#demo-vespera", "#demo-confete", "#demo-ana-lucas"]), str(hrefs))
+        rolar_ate(page, "#precos .comparativo", "center")
+        links.nth(hrefs.index("#demo-confete")).click()
+        page.wait_for_function(
+            "() => { const r = document.getElementById('demo-confete').getBoundingClientRect(); return r.top > -4 && r.top < 60; }"
+        )
+        check(f"{largura}px: clicar em Confete sobe até a demonstração", True)
+        check(f"{largura}px: exemplo sem erro de página", not errors, str(errors))
+        context.close()
+
+
+def test_quem_faz(browser):
+    for largura in (1440, 390):
+        for opcoes in ({}, {"reduced_motion": "reduce"}):
+            context, page, errors = abrir(browser, largura, **opcoes)
+            secao = page.locator("#quem-faz")
+            check(f"{largura}px: seção quem faz", secao.count() == 1)
+            if not secao.count():
+                context.close()
+                continue
+            rolar_ate(page, "#quem-faz")
+            check(f"{largura}px: h2 Nicolas", secao.locator("h2").text_content().strip() == "Nicolas")
+            texto = secao.text_content()
+            check(f"{largura}px: rótulo e texto aprovados", "Quem faz o seu site" in texto and "Sou eu quem conversa com você no WhatsApp" in texto and "Alcavo" in texto)
+            check(f"{largura}px: 3 itens", secao.locator("li").count() == 3)
+            check(f"{largura}px: sem foto", secao.locator("img").count() == 0)
+            if opcoes:
+                visivel = page.evaluate("() => [...document.querySelectorAll('#quem-faz p, #quem-faz li, #quem-faz h2')].every((e) => parseFloat(getComputedStyle(e).opacity) > 0.99)")
+                check(f"{largura}px movimento reduzido: tudo visível", visivel)
+            check(f"{largura}px: largura do layout igual à janela", page.evaluate("() => innerWidth") == largura)
+            context.close()
+
+
+def test_comparativo(browser):
+    for largura in (1440, 390):
+        context, page, errors = abrir(browser, largura)
+        tabela = page.locator("#precos table.comparativo-tabela")
+        check(f"{largura}px: tabela do comparativo", tabela.count() == 1)
+        if not tabela.count():
+            context.close()
+            continue
+        cabecas = [tabela.locator("thead th[scope=col]").nth(i).text_content() for i in range(tabela.locator("thead th[scope=col]").count())]
+        check(f"{largura}px: colunas dos três tamanhos", [any(n in c for c in cabecas) for n in ("Essencial", "Profissional", "Sob medida")] == [True] * 3, str(cabecas))
+        destaque = tabela.locator("thead th.comparativo-destaque")
+        check(f"{largura}px: Profissional destacado com o selo", destaque.count() == 1 and "Profissional" in destaque.text_content() and "Recomendado" in destaque.text_content())
+        check(f"{largura}px: largura do layout igual à janela (nada alarga a página)", page.evaluate("() => innerWidth") == largura, str(page.evaluate("() => innerWidth")))
+        recursos = tabela.locator("tbody th[scope=row]")
+        check(f"{largura}px: 8 recursos + exemplos + investimento", recursos.count() == 10, str(recursos.count()))
+        valores = tabela.locator("tbody tr.comparativo-valor td")
+        textos_valor = [" ".join(valores.nth(i).text_content().split()) for i in range(valores.count())]
+        esperado_valor = ["a partir de R$ 1.400", "a partir de R$ 2.600", "a partir de R$ 4.000"]
+        check(f"{largura}px: linha de investimento com os três valores", len(textos_valor) == 3 and all(textos_valor[i].startswith(v) for i, v in enumerate(esperado_valor)), str(textos_valor))
+        if largura < 700:
+            cel_valores = page.locator("#precos .comparativo-cel-valor .comparativo-preco")
+            check("390px: cada bloco com o valor", [cel_valores.nth(i).text_content() for i in range(cel_valores.count())] == esperado_valor)
+        exemplos = tabela.locator("tbody tr.comparativo-exemplos td")
+        textos = [exemplos.nth(i).text_content().strip() for i in range(exemplos.count())]
+        check(f"{largura}px: Sob medida sem exemplo e sem LUSTRO", len(textos) == 3 and "LUSTRO" not in " ".join(textos) and textos[2].startswith("–"), str(textos))
+        ctas = page.locator("#precos a.comparativo-cta")
+        placements = [ctas.nth(i).get_attribute("data-contact") for i in range(ctas.count())]
+        check(f"{largura}px: botões com os placements dos tamanhos", placements == ["preco-essencial", "preco-profissional", "preco-sob-medida"], str(placements))
+        for i in range(ctas.count()):
+            a = ctas.nth(i)
+            check(f"{largura}px: botão {i} nova aba segura", a.get_attribute("target") == "_blank" and "noopener" in (a.get_attribute("rel") or ""))
+        check(f"{largura}px: sem rolagem horizontal na página", page.evaluate("() => document.documentElement.scrollWidth <= innerWidth"))
+        celular = page.locator("#precos .comparativo-cel")
+        check(f"{largura}px: formato certo (tabela no PC, blocos no celular)", tabela.is_visible() == (largura >= 700) and celular.is_visible() == (largura < 700))
+        if largura < 700:
+            check("390px: um bloco por tamanho, com todas as linhas", celular.locator("article").count() == 3 and celular.locator("article").nth(0).locator("li").count() == 8)
+        if largura < 700:
+            rolar_ate(page, "#potencial", "start")
+            esperar(page, "() => (" + ESTADO_FLUTUANTE_JS + ")().visivel")
+            rolar_ate(page, "#precos .comparativo-cel-tamanho:last-child", "end")
+            check("390px: flutuante some sobre os botões da tabela", esperar(page, "() => (" + ESTADO_FLUTUANTE_JS + ")().oculto"))
+        check(f"{largura}px: sem pageerror", not errors, str(errors))
+        context.close()
+
+
+# Topo: o botão diz que abre o WhatsApp; "Ver exemplos" desce até as demonstrações (abrindo a porta).
+DEMOS_NA_TELA_JS = (
+    "() => { const r = document.getElementById('demonstracoes-titulo').getBoundingClientRect();"
+    " return r.top >= -4 && r.top < innerHeight * 0.75; }"
+)
+
+
+def test_topo_botao_e_ver_exemplos(browser):
+    for largura, tier in ((1440, "completo"), (390, "leve"), (390, "estatico")):
+        nome = f"{largura}px {tier}"
+        context, page, errors = abrir(browser, largura, tier)
+        cta = page.locator("#topo a.door-cta")
+        check(f"{nome}: botão do topo diz o que faz", "Pedir orçamento no WhatsApp" in cta.text_content())
+        href = unquote(cta.get_attribute("href") or "")
+        check(f"{nome}: botão do topo abre o WhatsApp com pedido de orçamento", cta.get_attribute("data-contact") == "topo" and "orçamento" in href, href)
+        ver = page.locator("#topo a.door-ver")
+        check(f"{nome}: link Ver exemplos", ver.count() == 1 and ver.get_attribute("href") == "#demonstracoes")
+        alvo = ver.bounding_box()
+        check(f"{nome}: Ver exemplos com alvo de 44 px", alvo is not None and alvo["height"] >= 43.5, str(alvo))
+        check(f"{nome}: Ver exemplos visível na primeira tela", alvo is not None and alvo["y"] + alvo["height"] <= page.viewport_size["height"], str(alvo))
+        ver.click()
+        check(f"{nome}: Ver exemplos leva às demonstrações", esperar(page, DEMOS_NA_TELA_JS, timeout=6000))
+        if tier != "estatico":
+            check(f"{nome}: porta aberta depois do link", esperar(page, "() => window.__door.progress > 0.99", timeout=6000), str(page.evaluate("() => window.__door.progress")))
+        check(f"{nome}: sem pageerror", not errors, str(errors))
+        context.close()
+
+
 if __name__ == "__main__":
     with sync_playwright() as p:
         browser = p.chromium.launch(args=ARGS)
@@ -449,6 +564,10 @@ if __name__ == "__main__":
             test_tipografia,
             test_sem_rolagem_horizontal,
             test_costura_depois_da_porta,
+            test_comparativo,
+            test_quem_faz,
+            test_exemplos_levam_a_demo,
+            test_topo_botao_e_ver_exemplos,
         ):
             try:
                 teste(browser)

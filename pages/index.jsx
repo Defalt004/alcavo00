@@ -2,9 +2,9 @@ import Head from 'next/head';
 import Alcavo from '../src/Alcavo';
 import { SITE_URL } from '../src/config/site.js';
 
-const titulo = 'Alcavo · Sites para negócios locais';
+const titulo = 'Alcavo · Sites para negócios de Belo Horizonte e região';
 const descricao =
-  'A Alcavo cria o site de padarias, clínicas, oficinas e lojas, com cuidado de verdade, e coloca tráfego pago quando você quiser.';
+  'A Alcavo cria o site de padarias, clínicas, oficinas e lojas de Belo Horizonte e região, com cuidado de verdade, e coloca tráfego pago quando você quiser.';
 const imagem = `${SITE_URL}/share.jpg`;
 const alt = 'Alcavo: seu negócio no ar, com cara de quem sabe o que faz.';
 
