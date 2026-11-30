@@ -124,7 +124,7 @@ def test_descida_pc(browser):
     page.wait_for_function(f"() => ({TY})(1).every((y) => y < -50)")
     check("PC: desce quando o aparelho aparece", True)
     duracao = page.evaluate("() => parseFloat(document.querySelectorAll('#demonstracoes article.demo')[1].querySelector('img.device-rola').style.transitionDuration)")
-    check(f"PC: descida devagar (>= 4 s, valor {duracao} ms)", duracao >= 4000, str(duracao))
+    check(f"PC: descida devagar (>= 8 s, valor {duracao} ms)", duracao >= 8000, str(duracao))
     subir_pagina(page)
     page.wait_for_function(f"() => ({TY})(1).every((y) => Math.abs(y) < 1)")
     check("PC: volta ao topo ao sair da tela", True)

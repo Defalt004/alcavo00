@@ -9,11 +9,11 @@ test('distância nunca negativa e arredondada', () => {
   assert.equal(scrollDistance(1000.6, 400.2), 600);
 });
 
-test('duração devagar: cerca de 300 px/s, entre 4 s e 12 s', () => {
-  assert.equal(scrollDuration(0), 4000);
-  assert.equal(scrollDuration(900), 4000);
-  assert.equal(scrollDuration(2400), 8000);
-  assert.equal(scrollDuration(20000), 12000);
+test('duração devagar: cerca de 120 px/s, entre 8 s e 30 s', () => {
+  assert.equal(scrollDuration(0), 8000);
+  assert.equal(scrollDuration(900), 8000);
+  assert.equal(scrollDuration(2400), 20000);
+  assert.equal(scrollDuration(20000), 30000);
 });
 
 test('modo por nível e movimento', () => {

@@ -120,7 +120,7 @@ img.device-rola {
   width: 100%;
   height: auto;
   transition-property: transform;
-  transition-timing-function: cubic-bezier(0.45, 0, 0.25, 1);
+  transition-timing-function: cubic-bezier(0.3, 0, 0.7, 1);
   will-change: transform;
 }
 

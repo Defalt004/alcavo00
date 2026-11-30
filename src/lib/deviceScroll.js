@@ -5,9 +5,9 @@ export function scrollDistance(imgHeight, windowHeight) {
   return Math.max(0, Math.round(imgHeight - windowHeight));
 }
 
-// Tempo da descida em ms: cerca de 300 px/s (devagar, para dar para acompanhar), entre 4 s e 12 s.
+// Tempo da descida em ms: cerca de 120 px/s (devagar, para dar para ler), entre 8 s e 30 s.
 export function scrollDuration(distance) {
-  return Math.min(12000, Math.max(4000, Math.round(distance / 0.3)));
+  return Math.min(30000, Math.max(8000, Math.round(distance / 0.12)));
 }
 
 // 'entrada': desce quando o aparelho aparece na tela e volta ao topo quando sai (PC e celular).
