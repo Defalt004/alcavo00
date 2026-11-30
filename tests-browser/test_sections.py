@@ -147,8 +147,8 @@ def test_precos(browser):
         check(f"botão {i}: nova aba segura", b.get_attribute("target") == "_blank" and "noopener" in (b.get_attribute("rel") or ""))
     # Exemplos: links para os demos; o site01 pendente fica sem link.
     esperados = [
-        ["https://vespera-skin-lab.vercel.app/"],
-        ["https://site03-confete.vercel.app/", "https://dentista-pied.vercel.app/"],
+        ["https://vespera-skin-lab.vercel.app/", "https://site07-torra-lenta.vercel.app/"],
+        ["https://site03-confete.vercel.app/", "https://dentista-pied.vercel.app/", "https://site08-fio-de-luz.vercel.app/"],
         [],
     ]
     for i in range(cards.count()):
@@ -167,9 +167,9 @@ def test_precos(browser):
     if cards.count():
         check("Essencial sem site01 em breve", "Negócio local" not in textos[0] and "em breve" not in textos[0].lower())
         exs = cards.nth(0).locator("li.plano-exemplo")
-        check("Essencial: um exemplo (Véspera, com link)", exs.count() == 1 and "Véspera Skin Lab" in exs.nth(0).text_content() and exs.nth(0).locator("a.plano-demo").count() == 1, str(exs.count()))
-        check("Essencial: rótulo Exemplo (singular)", cards.nth(0).locator(".plano-exemplos .secao-rotulo").text_content().strip() == "Exemplo")
-        check("Profissional: dois exemplos (Confete e Ana & Lucas)", cards.nth(1).locator("li.plano-exemplo").count() == 2 and "Confete" in textos[1] and "Ana & Lucas" in textos[1])
+        check("Essencial: dois exemplos (Véspera e Torra Lenta, com link)", exs.count() == 2 and "Véspera Skin Lab" in exs.nth(0).text_content() and "Torra Lenta" in exs.nth(1).text_content() and exs.locator("a.plano-demo").count() == 2, str(exs.count()))
+        check("Essencial: rótulo Exemplos (plural)", cards.nth(0).locator(".plano-exemplos .secao-rotulo").text_content().strip() == "Exemplos")
+        check("Profissional: três exemplos (Confete, Ana & Lucas e Fio de Luz)", cards.nth(1).locator("li.plano-exemplo").count() == 3 and "Confete" in textos[1] and "Ana & Lucas" in textos[1] and "Fio de Luz" in textos[1])
         check("Profissional: sem Véspera nem agenda", "Véspera" not in textos[1] and "agenda" not in textos[1].lower())
         rotulo = cards.nth(1).locator(".plano-exemplos .secao-rotulo").text_content().strip()
         check("Profissional: rótulo Exemplos (plural)", rotulo == "Exemplos", rotulo)
@@ -442,7 +442,7 @@ def test_exemplos_levam_a_demo(browser):
         seletor = "#precos .comparativo-tabela a.comparativo-exemplo" if largura >= 700 else "#precos .comparativo-cel a.comparativo-exemplo"
         links = page.locator(seletor)
         hrefs = [links.nth(i).get_attribute("href") for i in range(links.count())]
-        check(f"{largura}px: três exemplos com link", sorted(hrefs) == sorted(["#demo-vespera", "#demo-confete", "#demo-ana-lucas"]), str(hrefs))
+        check(f"{largura}px: cinco exemplos com link", sorted(hrefs) == sorted(["#demo-vespera", "#demo-torra-lenta", "#demo-confete", "#demo-ana-lucas", "#demo-fio-de-luz"]), str(hrefs))
         rolar_ate(page, "#precos .comparativo", "center")
         links.nth(hrefs.index("#demo-confete")).click()
         page.wait_for_function(

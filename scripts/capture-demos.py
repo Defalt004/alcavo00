@@ -13,17 +13,18 @@ from playwright.sync_api import sync_playwright
 RAIZ = Path(__file__).resolve().parent.parent
 SAIDA = RAIZ / "public" / "demos"
 
-# O LUSTRO usa ?tier=estatico: esta máquina não tem GPU e a cena 3D não renderizaria.
 SITES = {
-    "lustro": "https://lustro-seven.vercel.app/?tier=estatico",
     "vespera": "https://vespera-skin-lab.vercel.app/",
     "confete": "https://site03-confete.vercel.app/",
     "ana-lucas": "https://dentista-pied.vercel.app/?tier=leve",
+    "fio-de-luz": "https://site08-fio-de-luz.vercel.app/",
+    "torra-lenta": "https://site07-torra-lenta.vercel.app/",
 }
 
-# Limite próprio por site e perfil (px na largura capturada). O LUSTRO no PC para antes da seção de
-# pacotes: o título "Três pacotes, preços de..." seria o último quadro da descida numa página sem valores.
-LIMITES = {("lustro", "pc"): 5100}
+# Rodar só alguns: python -P scripts/capture-demos.py fio-de-luz torra-lenta
+
+# Limite próprio por site e perfil (px na largura capturada).
+LIMITES = {}
 
 PERFIS = {
     "pc": {"viewport": {"width": 1440, "height": 900}, "limite": 5400, "largura": 1200},
@@ -51,7 +52,11 @@ def pronta(page) -> None:
 
 
 def tela_pronta(page) -> None:
+    # imagens preguiçosas em carrosséis horizontais não carregam sozinhas: força o carregamento
+    page.evaluate("() => document.querySelectorAll('img[loading=lazy]').forEach((i) => { i.loading = 'eager'; })")
     page.wait_for_function("() => [...document.images].filter((i) => { const r = i.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; }).every((i) => i.complete)")
+    # complete não garante a imagem pintada (decoding="async"): espera a decodificação das imagens da tela
+    page.evaluate("() => Promise.all([...document.images].filter((i) => { const r = i.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight && i.naturalWidth > 0; }).map((i) => i.decode().catch(() => null))).then(() => true)")
     # dois quadros: deixa as revelações da rolagem assentarem
     page.wait_for_function("() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true))))")
 
@@ -93,7 +98,9 @@ def main() -> int:
     SAIDA.mkdir(parents=True, exist_ok=True)
     with sync_playwright() as p:
         browser = p.chromium.launch()
-        for nome, url in SITES.items():
+        escolhidos = sys.argv[1:] or list(SITES)
+        for nome in escolhidos:
+            url = SITES[nome]
             for sufixo, perfil in PERFIS.items():
                 try:
                     folha = capturar(browser, url, perfil, LIMITES.get((nome, sufixo), perfil["limite"]))

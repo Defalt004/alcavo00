@@ -7,12 +7,13 @@ from playwright.sync_api import sync_playwright
 from helpers import ARGS, check, finish, page_at
 
 URLS = {
-    "https://lustro-seven.vercel.app/",
     "https://vespera-skin-lab.vercel.app/",
     "https://site03-confete.vercel.app/",
     "https://dentista-pied.vercel.app/",
+    "https://site08-fio-de-luz.vercel.app/",
+    "https://site07-torra-lenta.vercel.app/",
 }
-ORDEM = ["Véspera Skin Lab", "Confete", "Ana & Lucas Odontologia", "LUSTRO"]
+ORDEM = ["Véspera Skin Lab", "Confete", "Ana & Lucas Odontologia", "Fio de Luz", "Torra Lenta"]
 
 # translateY atual de cada imagem que desce num card (0 quando parada).
 TY = """(i) => [...document.querySelectorAll('#demonstracoes article.demo')[i].querySelectorAll('img.device-rola')]
@@ -48,17 +49,17 @@ def rolar_ate_card(page, i):
     page.mouse.wheel(0, 1)
 
 
-def test_quatro_cards_com_rotulo(browser):
+def test_cinco_cards_com_rotulo(browser):
     context, page, errors = abrir(browser, 1440)
     cards = page.locator("#demonstracoes article.demo")
-    check("4 article.demo", cards.count() == 4, str(cards.count()))
+    check("5 article.demo", cards.count() == 5, str(cards.count()))
     for i in range(cards.count()):
         card = cards.nth(i)
         check(f"card {i}: rótulo Demonstração", "Demonstração" in card.text_content())
         alts = [card.locator("img").nth(j).get_attribute("alt") or "" for j in range(card.locator("img").count())]
         check(f"card {i}: 2 imagens com alt", len(alts) == 2 and all(a.strip() for a in alts), str(alts))
     nomes = [cards.nth(i).locator("h3").text_content().strip() for i in range(cards.count())]
-    check("ordem com LUSTRO por último", nomes == ORDEM, str(nomes))
+    check("ordem das demonstrações, sem LUSTRO", nomes == ORDEM, str(nomes))
     check("h2 ligado à seção", page.locator("#demonstracoes[aria-labelledby='demonstracoes-titulo'] h2#demonstracoes-titulo").count() == 1)
     check("sem pageerror", not errors, str(errors))
     context.close()
@@ -67,7 +68,7 @@ def test_quatro_cards_com_rotulo(browser):
 def test_links_abrem_em_nova_aba(browser):
     context, page, errors = abrir(browser, 1440)
     links = page.locator('#demonstracoes a[href^="https://"]')
-    check("4 links externos", links.count() == 4, str(links.count()))
+    check("5 links externos", links.count() == 5, str(links.count()))
     hrefs = set()
     for i in range(links.count()):
         a = links.nth(i)
@@ -84,7 +85,7 @@ def test_imagens_carregam_e_layout(browser):
         page.locator("#demonstracoes").scroll_into_view_if_needed()
         carregar_imagens(page)
         n = page.evaluate("() => document.querySelectorAll('#demonstracoes img').length")
-        check(f"{largura}px: 8 imagens carregadas", n == 8, str(n))
+        check(f"{largura}px: 10 imagens carregadas", n == 10, str(n))
         check(f"{largura}px: sem rolagem horizontal", page.evaluate("() => document.documentElement.scrollWidth <= innerWidth"))
         pc_visivel = page.evaluate("() => [...document.querySelectorAll('.demo-pc')].map((e) => getComputedStyle(e).display !== 'none')")
         cel_visivel = page.evaluate("() => [...document.querySelectorAll('#demonstracoes .phone-frame')].every((e) => e.getBoundingClientRect().width > 0)")
@@ -216,7 +217,7 @@ if __name__ == "__main__":
     with sync_playwright() as p:
         browser = p.chromium.launch(args=ARGS)
         for teste in (
-            test_quatro_cards_com_rotulo,
+            test_cinco_cards_com_rotulo,
             test_links_abrem_em_nova_aba,
             test_imagens_carregam_e_layout,
             test_descida_pc,
