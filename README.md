@@ -45,6 +45,18 @@ npm install
 npm run fresh      # compila e sobe em http://127.0.0.1:4180
 ```
 
+## Como abrir no Windows
+
+Dê dois cliques em `Abrir Site05.cmd`. Na primeira vez ele instala as dependências (precisa de internet); depois compila o site e abre a prévia no navegador, em `http://127.0.0.1:4180`. É preciso ter o Node.js 22 instalado.
+
+## Como encerrar
+
+Feche a janela do prompt que o `Abrir Site05.cmd` abriu, ou clique nela e pressione `Ctrl+C`. O servidor para e a porta 4180 fica livre. Fechar só a aba do navegador não encerra o servidor.
+
+## CI
+
+O workflow `.github/workflows/ci.yml` roda no GitHub Actions a cada push na `main` e em todo pull request: `npm ci`, `npm run build` e `npm test`, com Node 22 e cache do npm. O build vem antes dos testes porque parte deles confere os arquivos gerados pelo prebuild e o `dist/`. As ações estão fixadas por SHA de commit, o workflow só tem permissão de leitura (`contents: read`) e não usa segredos nem faz deploy. Os testes de navegador (Playwright) não rodam no CI; rode-os localmente.
+
 ## Testes
 
 ```bash
