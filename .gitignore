@@ -4,3 +4,15 @@ dist/
 .superpowers/
 __pycache__/
 *.pyc
+
+# segurança: nunca versionar segredos, mapas de código nem artefatos internos
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.map
+.taste-skill/
+.vercel/
